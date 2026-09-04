@@ -5,7 +5,7 @@ CURSO DE ENGENHARIA DE SOFTWARE DA UNIVERSIDADE PUC-C
 (INFORMAÇÕES GERAIS)
 -NOME DO GRUPO: Novatos 5.
 
--NOME COMPLETO DE CADA MEMBRO: Alisson Gabriel Sanita , Bruno Fogaça dos Santos, Davi Ribeiro de Jesus, Rodrigo Mechetti de Moraes.
+-NOME COMPLETO DE CADA MEMBRO: Alisson Gabriel Sanita , Bruno Fogaça dos Santos, Davi Ribeiro de Jesus,Kaique Marques Soares, Rodrigo Mechetti de Moraes.
 
 -CURSO: Engenharia de Software.
 
