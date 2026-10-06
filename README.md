@@ -1,16 +1,17 @@
-CURSO DE ENGENHARIA DE SOFTWARE DA UNIVERSIDADE PUC-C
+# HGP — Hub de Gerenciamento de Projetos
 
-*REPOSITÓRIO GITHUB CRIADO PARA ORGANIZAR E EFETUAR OS TRABALHOS DO GRUPO N5 REFERENTE AO PROJETO INTEGRADOR 2.
+Landing page inspirada no cartaz de referência enviado.
 
-(INFORMAÇÕES GERAIS)
--NOME DO GRUPO: Novatos 5.
+## Estrutura
+- `index.html` — página inicial
+- `login.html` — tela de login
+- `style.css` — estilos e responsividade
+- `assets/` — imagens usadas no layout
 
--NOME COMPLETO DE CADA MEMBRO: Alisson Gabriel Sanita , Bruno Fogaça dos Santos, Davi Ribeiro de Jesus,Kaique Marques Soares, Rodrigo Mechetti de Moraes.
+O texto **HGP** dentro do celular é um link para `login.html`.
 
--CURSO: Engenharia de Software.
-
--COMPONENTE CURRICULAR: Projeto Integrador II.
-
--SEMESTRE/ANO: Segundo Semestre/Primeiro Ano.
-
--NOME DO PROFESSOR ORIENTADOR: Fernando Luiz de Almeida Silveira
+## Publicar no GitHub Pages
+1. Crie um repositório no GitHub.
+2. Envie todos os arquivos mantendo a estrutura de pastas.
+3. Em **Settings → Pages**, selecione a branch principal e a pasta `/ (root)`.
+4. Salve e aguarde a publicação.

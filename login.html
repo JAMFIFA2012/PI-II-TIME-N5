@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | HGP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <a class="back" href="index.html">← Voltar</a>
+    <div class="login-brand">
+      <span class="gear small">⚙</span>
+      <span>HGP</span>
+    </div>
+    <p class="login-subtitle">Hub de Gerenciamento de Projetos</p>
+
+    <form onsubmit="event.preventDefault(); alert('Login demonstrativo. Conecte este formulário ao seu backend.');">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" placeholder="seu@email.com" required>
+
+      <label for="password">Senha</label>
+      <input id="password" type="password" placeholder="••••••••" required>
+
+      <button type="submit">ENTRAR</button>
+    </form>
+  </div>
+</body>
+</html>
