@@ -2,6 +2,18 @@
     box-sizing: border-box;
 }
 
+h1{
+  font-size: 6em;
+
+  
+}
+h2{
+  font-size: 4em;
+}
+h3{
+    font-size: 2em;
+}
+
 :root {
   /* Fundos */
   --cor-fundo: #e6f0f9;
@@ -32,11 +44,34 @@
   --cor-status-pendente-fundo: #fff0d9;
   --cor-status-pendente-texto: #d79f42;
 }
+.row{
+  font-size: 3rem;
+}
+.input{
+  width: auto;
+    color: white;
+    font-size: 3rem;
+    font-weight: bold;
+    background-color: var(--cor-primaria);
+    border: var(--cor-primaria-hover) 4px solid;
+    border-radius: 12px;
+    margin: 20px;
+    
+}
+
+#formulario{
+    justify-self: center;
+    justify-content: center;
+    background-color: #e6f0f9;
+    padding: 100px;
+    
+}
+
 
 body {
     margin: 0px;
     font-family: Arial, Helvetica, sans-serif;
-    background-color: var(--cor-fundo);
+    background-color: var(--cor-fundo-lateral);
 }
 
 .janela {
@@ -78,15 +113,17 @@ body {
 }
 
 .detalhes-demanda-btn-fechar {
+
     width: auto;
-    height: 100%;
-    color: white;
-    font-size: 3rem;
+    height: 50%;
+    color: black;
+    font-size: 2rem;
     font-weight: bold;
-    background-color: var(--cor-primaria);
+    background-color: white;
     border: var(--cor-primaria-hover) 4px solid;
     border-radius: 12px;
-    margin-left: 12px;
+    margin: 20px
+    
 }
 
 .detalhes-demanda-btn-fechar:hover {
