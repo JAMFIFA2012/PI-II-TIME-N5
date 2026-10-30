@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PI II — Gestão de Projetos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><strong>PI II</strong></header>
+
+  <main class="app-layout">
+    <aside class="sidebar panel">
+      <h2>Projetos</h2>
+      <div id="project-list" class="project-list"></div>
+      <button class="project-create" id="new-project">Criar novo projeto</button>
+    </aside>
+
+    <section class="workspace">
+      <header class="project-header panel">
+        <div>
+          <h1 id="project-title">Nenhum projeto</h1>
+          <p id="project-description">Crie um projeto para começar.</p>
+        </div>
+        <button class="icon-button" id="edit-project" title="Editar projeto">•••</button>
+      </header>
+
+      <div class="columns">
+        <section class="column panel">
+          <div class="section-heading"><h2>Demandas</h2><button class="icon-button" id="new-demand" title="Nova demanda">•••</button></div>
+          <div id="demands-list" class="cards-list"></div>
+        </section>
+
+        <section class="column panel tasks-column">
+          <div class="section-heading"><h2>Tarefas</h2><button class="icon-button" id="new-task" title="Nova tarefa">•••</button></div>
+          <div id="tasks-list" class="cards-list"></div>
+        </section>
+
+        <aside class="details panel" id="details">
+          <div class="details-heading"><h2 id="detail-title">Tarefa 1</h2><button class="icon-button" id="close-details" title="Limpar seleção">×</button></div>
+          <div id="detail-content"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
