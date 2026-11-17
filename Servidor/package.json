@@ -4,19 +4,29 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build": "tsc",
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "npx tsc-watch --onSuccess \"node ./lib/index.js\"",
+    "gerar:hash": "npm run build && node lib/gerar-hash-digitar.js",
+    "verificar:hash": "npm run build && node lib/verificar-hash-digitar.js",
     "dev": "ts-node-dev --respawn src/server.ts"
   },
   "keywords": [],
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
-    "express": "^5.3.0"
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "oracledb": "^26.0.0"
   },
   "devDependencies": {
     "@tsconfig/recommended": "^1.0.13",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/express-session": "^1.19.0",
     "@types/node": "^26.6.6",
+    "@types/oracledb": "^26.0.1",
     "ts-node-dev": "^2.0.0",
     "tsc-watch": "^7.2.1",
     "typescript": "^7.0.2"
