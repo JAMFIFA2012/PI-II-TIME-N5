@@ -42,3 +42,4 @@ Gerar o código para `SESSION_SECRET` com `node -e "console.log(require('node:cr
 ---
 
 - Hash de senha pode ser gerada manualmente com `npm run gerar:hash` e verificada com `npm run verificar:hash`
+- O `index.html` pode ser acessado em [localhost:3000/index.html](http://localhost:3000/index.html) ou ([127.0.0.1:3000/index.html](http://127.0.0.1:3000/index.html)). As outras páginas HTML podem ser acessadas em `/pages/` (por exemplo, [localhost:3000/pages/login.html](http://localhost:3000/pages/login.html))
