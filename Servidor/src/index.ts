@@ -1,3 +1,5 @@
+// Autor: Alisson Gabriel Sanita
+
 // Importações
 import express, {NextFunction, Request, Response} from "express";
 import cors from "cors";

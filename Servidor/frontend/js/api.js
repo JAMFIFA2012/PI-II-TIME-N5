@@ -1,3 +1,5 @@
+// Autor: Alisson Gabriel Sanita
+
 // Configurações
 const PORTA = 5500 // Porta que o servidor estiver rodando
 const API_BASE_URL = `http://localhost:${PORTA}`; // Endereço base de todas as requisições
