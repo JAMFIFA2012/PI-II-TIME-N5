@@ -1,0 +1,958 @@
+/* Autor: Alisson Gabriel Sanita */
+
+/* Configurações gerais */
+
+/* Faz a largura e a altura dos elementos incluírem borda e espaçamento interno */
+* {
+    box-sizing: border-box;
+}
+
+/* Cores usadas em todo o site */
+:root {
+  /* Fundos */
+  --cor-fundo: #e6f0f9;
+  --cor-fundo-lateral: #ccdded;
+  --cor-fundo-principal: #f3f8fe;
+  --cor-fundo-card: #f7fafe;
+  --cor-fundo-pesquisa: #f5fafe;
+  --cor-fundo-lateral-ativo: #e6f0f9;
+  /* Bordas */
+  --cor-borda-card: #e4eef7;
+  --cor-borda-pesquisa: #e7f1fa;
+  /* Texto */
+  --cor-texto-titulo: #071c4b;
+  --cor-texto-primario: #414f72;
+  --cor-texto-secundario: #99a4c2;
+  --cor-texto-suave: #a6b1c3;
+  --cor-texto-sobre-primaria: #ffffff;
+  /* Cores */
+  --cor-primaria: #4d71a1;
+  --cor-primaria-hover: #325582;
+  --cor-barra-progresso-preenchimento: #458efd;
+  --cor-barra-progresso: #e4f0fc;
+  /* Status */
+  --cor-status-andamento-fundo: #d7f5eb;
+  --cor-status-andamento-texto: #5aaf88;
+  --cor-status-planejamento-fundo: #dfeafc;
+  --cor-status-planejamento-texto: #75aced;
+  --cor-status-pendente-fundo: #fff0d9;
+  --cor-status-pendente-texto: #d79f42;
+}
+
+/* Tamanho dos títulos */
+h1 {
+    font-size: 6em;
+}
+
+h2 {
+    font-size: 4em;
+}
+
+h3 {
+    font-size: 2em;
+}
+
+/* Estilos usados na página de formulário */
+.row {
+    font-size: 3rem;
+}
+
+.input {
+    width: auto;
+    color: white;
+    font-size: 3rem;
+    font-weight: bold;
+    background-color: var(--cor-primaria);
+    border: var(--cor-primaria-hover) 4px solid;
+    border-radius: 12px;
+    margin: 20px;
+}
+
+#formulario{
+    justify-self: center;
+    justify-content: center;
+    background-color: #e6f0f9;
+    padding: 100px;
+}
+
+
+/* Página sem margem, com fonte padrão e cor de fundo */
+body {
+    margin: 0px;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--cor-fundo-lateral);
+}
+
+/* Esconde o elemento mas mantém o espaço dele na página */
+.invisivel {
+    visibility: hidden;
+}
+
+/* Cores das mensagens de erro e de sucesso */
+.mensagem-erro {
+    color: red;
+}
+
+.mensagem-sucesso {
+    color: green;
+}
+
+
+/* Janela usada na página de detalhes */
+
+/* Caixa principal da janela */
+.janela {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--cor-fundo-principal);
+    margin: 12px;
+    padding: 12px;
+    border: var(--cor-borda-card) 12px solid;
+    border-radius: 24px;
+    height: 100%;
+}
+
+/* Cabeçalho (título na esquerda e botão de fechar na direita) */
+.janela-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+/* Título da demanda e linha embaixo dele */
+.detalhes-demanda-titulo {
+    width: 100%;
+}
+
+.detalhes-demanda-titulo h1 {
+    color: var(--cor-texto-titulo);
+    font-size: 2.5em;
+    margin: 3px;
+}
+
+.detalhes-demanda-titulo hr {
+    background: var(--cor-texto-titulo);
+    padding: 1px;
+}
+
+/* Botão de fechar a janela */
+.detalhes-demanda-header-botao {
+    display: flex;
+    justify-content: center;
+    width: 3em;
+    height: 3em;
+    margin: 0px;
+}
+
+.detalhes-demanda-btn-fechar {
+    color: black;
+    font-size: 2.5rem;
+    font-weight: bold;
+    background-color: var(--cor-borda-card);
+    border: none;
+    border-radius: 12px;
+    margin: 0px;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+}
+
+.detalhes-demanda-btn-fechar:hover {
+    background-color: var(--cor-primaria-hover);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+/* Quadro de informações da demanda em colunas que se ajustam a largura */
+.detalhes-demanda-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px 16px;
+    margin: 8px 3px 0px 3px;
+    padding: 10px 14px;
+    background-color: var(--cor-fundo-card);
+    border: var(--cor-borda-card) 2px solid;
+    border-radius: 16px;
+}
+
+/* Campo (dt) e campo (dd) */
+.detalhes-demanda-info dt {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: var(--cor-texto-secundario);
+}
+
+.detalhes-demanda-info dd {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--cor-texto-titulo);
+}
+
+/* Corpo da janela (descrição na esquerda e tarefas na direita) */
+.janela-body {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: auto;
+    margin: 12px 64px 0px 0px;
+    height: 76vh;
+}
+
+
+/* Descrição da demanda */
+
+.detalhes-demanda-desc-header {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Caixa da descrição */
+.detalhes-demanda-desc {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--cor-fundo-card);
+    border: var(--cor-borda-card) 4px solid;
+    border-radius: 12px;
+    height: 100%;
+    width: 100%;
+    margin-right: 12px;
+}
+
+/* Texto da descrição (Markdown) ocupa o espaço que sobra */
+.detalhes-demanda-desc-texto-editavel {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Tamanho dos títulos dentro da descrição */
+.detalhes-demanda-desc-texto-editavel h1 {
+    font-size: 2em;
+}
+
+.detalhes-demanda-desc-texto-editavel h2 {
+    font-size: 1.8em;
+}
+
+.detalhes-demanda-desc-texto-editavel h3 {
+    font-size: 1.6em;
+}
+
+/* Barra de ferramentas da descrição */
+.detalhes-demanda-toolbar {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
+    gap: 12px;
+    margin: 4px;
+}
+
+/* Grupo de botões da barra de ferramentas */
+.detalhes-demanda-toolbar-botoes {
+    display: flex;
+    flex-direction: row;
+    background-color: var(--cor-fundo);
+    border-radius: 12px;
+}
+
+/* Botão da barra de ferramentas */
+.detalhes-demanda-toolbar-btn {
+    display: flex;
+    justify-content: center;
+    width: 2rem;
+    height: 1.5rem;
+    font-size: 1em;
+    margin: 2px;
+    font-weight: bold;
+    background-color: var(--cor-fundo);
+    border: var(--cor-fundo) 4px solid;
+    user-select: none;
+}
+
+.detalhes-demanda-toolbar-btn:hover {
+    background-color: var(--cor-fundo-card);
+    border: var(--cor-fundo-principal) 4px solid;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+/* Botões desabilitados mais apagados */
+.detalhes-demanda-toolbar-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Botão de editar enquanto está no modo de edição */
+.detalhes-demanda-toolbar-btn-pressionado {
+    background-color: var(--cor-fundo-card);
+    border: var(--cor-fundo-principal) 4px solid;
+    border-radius: 12px;
+}
+
+/* Área branca onde o texto da descrição aparece com rolagem */
+.detalhes-demanda-desc-body {
+    display: flex;
+    flex: 1;
+    overflow-y: auto;
+    background-color: white;
+    border-radius: 12px;
+    margin: 3px;
+}
+
+/* Título "Descrição" da barra de ferramentas */
+.detalhes-demanda-desc-titulo {
+    font-size: 0.3em;
+    margin: 0px;
+    padding: 0px;
+
+}
+
+.detalhes-demanda-desc-titulo h2 {
+    color: var(--cor-texto-primario);
+    margin: 6px 0px;
+}
+
+.detalhes-demanda-desc-texto {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    margin: 12px;
+    color: black;
+    background-color: white;
+}
+
+/* Campo de texto usado para editar a descrição */
+.detalhes-demanda-desc-textarea {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 8px;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.95em;
+    color: black;
+    background-color: white;
+}
+
+
+/* Tarefas da demanda */
+
+/* Coluna das tarefas com rolagem */
+.detalhes-demanda-tarefas {
+    display: flex;
+    justify-content: flex-start;
+    flex-direction: column;
+    width: 100%;
+}
+
+.detalhes-demanda-tarefas {
+    overflow-y: auto;
+}
+
+
+/* Lista de tarefas sem marcadores */
+.detalhes-demanda-tarefas-lista {
+    list-style-type: none;
+    margin: 0px;
+    padding: 0px;
+}
+
+
+/* Tarefa como um cartão, muda de cor ao passar o mouse (hover) */
+.detalhes-demanda-tarefa-item {
+    background-color: var(--cor-fundo-card);
+    border: var(--cor-borda-card) 4px solid;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.detalhes-demanda-tarefa-item:hover {
+    background-color: white;
+    cursor: pointer;
+}
+
+/* Título da tarefa na esquerda e caixa de seleção na direita */
+.detalhes-demanda-tarefa {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 12px;
+}
+
+.detalhes-demanda-tarefa-label {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: var(--cor-texto-primario);
+    pointer-events: none; /* faz o clique passar para o cartão */
+}
+
+.detalhes-demanda-tarefa-label:hover {
+    cursor: pointer;
+}
+
+/* Caixa de seleção com cor (pendente e concluída) */
+.detalhes-demanda-tarefa-checkbox {
+    appearance: none;
+    cursor: pointer;
+    background-color: var(--cor-status-pendente-fundo);
+    width: 50px;
+    height: 50px;
+    border: var(--cor-status-pendente-texto) 4px solid;
+    border-radius: 10px;
+    user-select: none;
+}
+
+.detalhes-demanda-tarefa-checkbox:hover {
+    background-color: var(--cor-status-andamento-fundo);
+    border: var(--cor-status-andamento-texto) 4px solid;
+    cursor: pointer;
+}
+
+.detalhes-demanda-tarefa-checkbox:checked {
+    background-color: var(--cor-status-andamento-fundo);
+    border: var(--cor-status-andamento-texto) 4px solid;
+}
+
+
+/* Rodapé da janela: progresso, botão e mensagens */
+
+.janela-footer {
+    display: flex;
+    flex-direction: column;
+    margin: 12px 12px 0px 0px;
+    flex: 1;
+}
+
+/* Barra de progresso na esquerda e botão na direita */
+.detalhes-demanda-janela-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
+}
+
+.detalhes-demanda-progresso {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.detalhes-demanda-barra-progresso {
+    accent-color: var(--cor-barra-progresso-preenchimento);
+    padding: 1em;
+    flex: 1;
+    height: 2em;
+    margin-right: 30px;
+}
+
+.detalhes-demanda-botoes {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-direction: row;
+    width: 100%;
+    gap: 12px;
+}
+
+.detalhes-demanda-btn-entregar-flex {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+}
+
+/* Botão Entregar */
+.detalhes-demanda-btn-entregar {
+    font-size: 16px;
+    font-weight: bold;
+    border: var(--cor-status-andamento-texto) 4px solid;
+    border-radius: 6px;
+    user-select: none;
+}
+
+.detalhes-demanda-btn-entregar:hover {
+    background-color: var(--cor-status-andamento-fundo);
+    cursor: pointer;
+}
+
+/* O mesmo botão com a demanda aberta troca para Iniciar */
+.detalhes-demanda-btn-iniciar {
+    background-color: var(--cor-status-pendente-fundo);
+    color: var(--cor-status-pendente-texto);
+    border-color: var(--cor-status-pendente-texto);
+}
+
+.detalhes-demanda-btn-iniciar:hover {
+    background-color: #ffe6bd;
+}
+
+/* Mensagem de aviso abaixo do botão na direita */
+.detalhes-demanda-janela-footer-mensagens {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+}
+
+.detalhes-demanda-janela-footer-mensagem {
+    display: flex;
+    flex-direction: row;
+    border: var(--cor-fundo-lateral) 3px solid;
+    border-radius: 8px;
+}
+
+#detalhes-demanda-janela-footer-mensagem-texto {
+    display: flex;
+    background-color: white;
+    padding: 4px;
+    font-size: 1rem;
+}
+
+/* Botão para fechar a mensagem */
+#detalhes-demanda-janela-footer-mensagem-fechar {
+    color: black;
+    font-size: 1rem;
+    font-weight: bold;
+    background-color: var(--cor-borda-card);
+    border: none;
+    margin: 0px;
+    border-radius: 6px;
+}
+
+#detalhes-demanda-janela-footer-mensagem-fechar:hover {
+    background-color: var(--cor-fundo-lateral);
+    cursor: pointer;
+}
+
+
+/* Comentários da demanda */
+
+#detalhes-demanda-comentario-titulo {
+    font-size: 1rem;
+    color: black;
+}
+
+.janela-detalhes-demandas-comentarios {
+    margin-top: 10px;
+}
+
+.janela-detalhes-demandas-comentarios-body {
+    margin: 12px;
+    height: auto;
+}
+
+.detalhes-demanda-comentario-textbox {
+    width: 100%;
+}
+
+/* Caixa do campo de texto do novo comentário */
+.detalhes-demanda-div-comentario {
+    display: flex;
+    background-color: white;
+    margin: 0px;
+    border-radius: 12px;
+    border: var(--cor-borda-card) 4px solid;
+}
+
+#comentario-texto {
+    display: flex;
+    padding: 12px;
+    border: none;
+    width: 100%;
+    height: 120px;
+    overflow-y: auto;
+}
+
+/* Botão de registrar comentário na direita */
+.detalhes-demanda-div-botao {
+    display: flex;
+    justify-content: flex-end;
+}
+
+#btn-registrar-comentario {
+    border: var(--cor-borda-card) 6px solid;
+    border-radius: 8px;
+    background-color: white;
+    font-size: 1rem;
+    margin-top: 8px;
+}
+
+#btn-registrar-comentario:hover {
+    border: #e8ebef 6px solid;
+    background-color: #e9e8e8;
+    cursor: pointer;
+}
+
+/* Cada comentário da lista tem cabeçalho (autor e data) e corpo (texto) */
+.detalhes-demanda-comentario {
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    margin: 12px;
+    border-radius: 12px;
+    border: var(--cor-borda-card) 4px solid;
+}
+
+.detalhes-demanda-comentario-header {
+    width: 100%;
+}
+
+.detalhes-demanda-comentario-header hr {
+    color: var(--cor-borda-card);
+    border: 2px var(--cor-borda-card) solid;
+    margin: 0px;
+}
+
+/* Autor na esquerda e data e hora na direita */
+.detalhes-demanda-comentario-identificacao {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0px;
+    padding: 0px;
+    font-weight: bold;
+}
+
+.detalhes-demanda-comentario-identificacao-texto {
+    margin: 4px;
+}
+
+.detalhes-demanda-comentario-body {
+    display: flex;
+    background-color: white;
+    margin: 12px;
+    border-radius: 12px;
+    border: var(--cor-borda-card) 4px solid;
+}
+
+.detalhes-demanda-comentario-texto {
+    display: flex;
+    color: black;
+    margin: 12px;
+    overflow-y: auto;
+}
+
+
+/* Impede a rolagem na página (quando o overlay está aberto) */
+.sem-rolagem {
+    overflow: hidden;
+}
+
+
+/* Listagem de demandas */
+
+.listagem-demandas {
+    padding: 24px 16px;
+}
+
+/* Cabeçalho (título e contador lado a lado) */
+.listagem-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.listagem-titulo {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--cor-texto-titulo);
+}
+
+/* Contador de demandas (círculo com o número) */
+.listagem-contador {
+    background-color: var(--cor-primaria);
+    color: var(--cor-texto-sobre-primaria);
+    border-radius: 24px;
+    padding: 2px 10px;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.listagem-mensagem {
+    color: var(--cor-texto-primario);
+}
+
+/* Filtros ficam lado a lado e quebram de linha se faltar espaço */
+.listagem-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+/* Cada filtro tem nome em cima e campo embaixo */
+.listagem-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: var(--cor-texto-primario);
+}
+
+.listagem-filtro select,
+.listagem-filtro input {
+    min-width: 150px;
+    padding: 6px 10px;
+    font: inherit;
+    font-weight: normal;
+    color: var(--cor-texto-titulo);
+    background-color: var(--cor-fundo-pesquisa);
+    border: var(--cor-borda-pesquisa) 2px solid;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+/* O campo de busca mostra o cursor de texto */
+.listagem-filtro input {
+    cursor: text;
+}
+
+/* Destaque na borda do campo quando selecionado pelo teclado */
+.listagem-filtro select:focus-visible,
+.listagem-filtro input:focus-visible {
+    border-color: var(--cor-primaria);
+    outline: none;
+}
+
+/* Botão de limpar filtros */
+.listagem-filtros-limpar {
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: var(--cor-texto-sobre-primaria);
+    background-color: var(--cor-primaria);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.listagem-filtros-limpar:hover,
+.listagem-filtros-limpar:focus-visible {
+    background-color: var(--cor-primaria-hover);
+    outline: none;
+}
+
+/* Lista de cards em grade (cada uma de 280px a 360px) */
+.listagem-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 360px));
+    gap: 16px;
+}
+
+/* Card de uma demanda */
+.listagem-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    text-align: left;
+    font: inherit;
+    background-color: var(--cor-fundo-card);
+    border: var(--cor-borda-card) 3px solid;
+    border-radius: 16px;
+    cursor: pointer;
+}
+
+.listagem-card:hover,
+.listagem-card:focus-visible {
+    border-color: var(--cor-primaria);
+    outline: none;
+}
+
+.listagem-card-titulo {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--cor-texto-titulo);
+}
+
+/* Textos secundários do card */
+.listagem-card-projeto,
+.listagem-card-desc,
+.listagem-card-responsavel,
+.listagem-card-prazo,
+.listagem-card-criacao,
+.listagem-card-atualizacao,
+.listagem-card-tarefas {
+    font-size: 0.85rem;
+    color: var(--cor-texto-primario);
+}
+
+/* Quebra palavras muito longas para não escapar do card */
+.listagem-card-desc {
+    overflow-wrap: anywhere;
+}
+
+/* Prazo atrasado */
+.listagem-card-prazo-atrasado {
+    color: #c0392b;
+    font-weight: bold;
+}
+
+/* Etiquetas de status, prioridade e tipo */
+.listagem-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.listagem-badge {
+    padding: 2px 8px;
+    border-radius: 24px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    background-color: var(--cor-barra-progresso);
+    color: var(--cor-primaria-hover);
+}
+
+/* Cores por status: 1 Aberta (azul), 2 Em andamento e 4 Concluída (verde), 3 Em revisão (laranja), 5 Cancelada (cinza) */
+.listagem-status-1 {
+    background-color: var(--cor-status-planejamento-fundo);
+    color: var(--cor-status-planejamento-texto);
+}
+
+.listagem-status-2,
+.listagem-status-4 {
+    background-color: var(--cor-status-andamento-fundo);
+    color: var(--cor-status-andamento-texto);
+}
+
+.listagem-status-3 {
+    background-color: var(--cor-status-pendente-fundo);
+    color: var(--cor-status-pendente-texto);
+}
+
+.listagem-status-5 {
+    background-color: #e8e8e8;
+    color: #777777;
+}
+
+/* Cores por prioridade: 1 Crítica (vermelho) e 2 Alta (laranja) */
+.listagem-prioridade-1 {
+    background-color: #fde2e0;
+    color: #c0392b;
+}
+
+.listagem-prioridade-2 {
+    background-color: var(--cor-status-pendente-fundo);
+    color: var(--cor-status-pendente-texto);
+}
+
+/* Barra de progresso sempre no fim do card */
+.listagem-card-progresso {
+    width: 100%;
+    height: 10px;
+    margin-top: auto;
+}
+
+
+/* Overlay dos detalhes */
+
+/* Cobre a tela inteira por cima da listagem */
+.overlay-detalhes {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    background-color: transparent;
+}
+
+.overlay-conteudo-detalhes {
+    width: 100%;
+    height: 100%;
+}
+
+/* Iframe que carrega a página de detalhes */
+.overlay-iframe-detalhes {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background-color: transparent;
+}
+
+/* Ajustes da página de detalhes quando aberta dentro do overlay */
+.em-overlay {
+    min-height: 100vh;
+    padding: 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: transparent;
+}
+
+.em-overlay .janela {
+    height: calc(100vh - 24px);
+    margin: 0;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* A janela de comentários fica abaixo da primeira, com altura automática */
+.em-overlay section + section .janela {
+    height: auto;
+    margin: 12px 0 0 0;
+}
+
+.em-overlay .janela-body {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+}
+
+.em-overlay .janela-footer {
+    flex: 0 0 auto;
+}
+
+
+/* Telas pequenas (até 768px)  */
+@media (max-width: 768px) {
+    /* Descrição e tarefas ficam uma embaixo da outra */
+    .janela-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow-y: auto;
+        margin: 0px;
+    }
+    .janela-detalhes-demandas-comentarios-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        margin: 0px;
+    }
+    .detalhes-demanda-desc {
+        flex: 0 0 auto;
+        margin-right: 0px;
+        margin-bottom: 6px;
+    }
+    .detalhes-demanda-tarefas {
+        flex: 0 0 auto;
+    }
+    .detalhes-demanda-desc-textarea {
+        height: 45vh;
+        min-height: 240px;
+    }
+    /* Barra de progresso e botão também ficam um embaixo do outro */
+    .detalhes-demanda-janela-footer {
+        display: flex;
+        flex-direction: column;
+    }
+    .detalhes-demanda-barra-progresso {
+        margin-right: 0px;
+    }
+    .em-overlay .janela-body {
+        overflow-y: auto;
+    }
+    .em-overlay .detalhes-demanda-desc {
+        height: auto;
+        min-height: 260px;
+    }
+}

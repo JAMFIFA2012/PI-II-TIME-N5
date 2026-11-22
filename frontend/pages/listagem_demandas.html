@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- Autor: Alisson Gabriel Sanita -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Estilos e scripts da página (defer: executam só depois do HTML carregar) -->
+    <link href="../css/detalhes-listagem-style.css" rel="stylesheet">
+    <script src="../js/api.js" defer></script>
+    <script src="../js/listagem_demandas.js" defer></script>
+
+    <title>Listagem Demandas</title>
+</head>
+<body class="listagem-demandas">
+        <!-- Cabeçalho: título e contador de demandas encontradas -->
+        <header class="listagem-header">
+            <h1 class="listagem-titulo">Lista de demandas</h1>
+            <!-- O número é atualizado pelo JavaScript -->
+            <span id="listagem-contador" class="listagem-contador">0</span>
+        </header>
+            <!-- Filtros, busca e ordenação da lista -->
+            <form id="listagem-filtros" class="listagem-filtros">
+                <!-- Os selects de filtro começam só com "Todos", as demais opções são adicionadas pelo JavaScript -->
+                <label class="listagem-filtro">Status
+                    <select id="filtro-status" name="status">
+                        <option value="">Todos</option>
+                    </select>
+                </label>
+                <label class="listagem-filtro">Prioridade
+                    <select id="filtro-prioridade" name="prioridade">
+                        <option value="">Todos</option>
+                    </select>
+                </label>
+                <label class="listagem-filtro">Tipo
+                    <select id="filtro-tipo" name="tipo">
+                        <option value="">Todos</option>
+                    </select>
+                </label>
+                <label class="listagem-filtro">Responsável
+                    <select id="filtro-responsavel" name="responsavel">
+                        <option value="">Todos</option>
+                    </select>
+                </label>
+                <label class="listagem-filtro">Projeto
+                    <select id="filtro-projeto" name="projeto">
+                        <option value="">Todos</option>
+                    </select>
+                </label>
+                <!-- Busca por texto no título ou na descrição com limite de 100 caracteres -->
+                <label class="listagem-filtro">Buscar
+                    <input type="search" id="filtro-busca" name="busca" maxlength="100" placeholder="Título ou descrição" autocomplete="off">
+                </label>
+                <!-- Campo usado para ordenar -->
+                <label class="listagem-filtro">Ordenar por
+                    <select id="filtro-ordenar" name="ordenar">
+                        <option value="prazo">Prazo de finalização</option>
+                        <option value="prioridade">Prioridade</option>
+                        <option value="criacao">Data de criação</option>
+                        <option value="status">Status</option>
+                    </select>
+                </label>
+                <!-- Sentido da ordenação -->
+                <label class="listagem-filtro">Ordem
+                    <select id="filtro-direcao" name="direcao">
+                        <option value="asc">Crescente</option>
+                        <option value="desc">Decrescente</option>
+                    </select>
+                </label>
+                <!-- Volta todos os filtros para o padrão -->
+                <button type="button" id="filtros-limpar" class="listagem-filtros-limpar">Limpar filtros</button>
+            </form>
+        <!-- Mensagem de status da lista (carregando, erro ou nenhuma demanda encontrada) -->
+        <p id="listagem-mensagem" class="listagem-mensagem">Carregando...</p>
+        <!-- Lista das demandas, preenchida pelo JavaScript -->
+        <ul id="listagem-lista" class="listagem-lista"></ul>
+    <!-- Janela sobreposta (overlay) que mostra os detalhes da demanda -->
+    <div id="overlay-detalhes" class="overlay-detalhes" hidden>
+        <div class="overlay-conteudo-detalhes">
+            <!-- Carrega a página detalhes_demanda.html dentro desta página -->
+            <iframe id="overlay-iframe-detalhes" class="overlay-iframe-detalhes" title="Detalhes da demanda"></iframe>
+        </div>
+    </div>
+</body>
+</html>

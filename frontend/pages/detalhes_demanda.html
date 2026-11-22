@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!-- Autor: Alisson Gabriel Sanita -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Estilos e scripts da página (defer: executam só depois do HTML carregar) -->
+    <link href="../css/detalhes-listagem-style.css" rel="stylesheet">
+    <script src="../js/api.js" defer></script>
+    <script src="../js/detalhes_demanda.js" defer></script>
+
+    <title>Detalhes Demanda</title>
+</head>
+<body>
+    <!-- Janela principal: dados da demanda, descrição e tarefas -->
+    <section>
+        <div class="janela">
+            <!-- Cabeçalho: título da demanda e botão de fechar -->
+            <div class="janela-header">
+                <div class="detalhes-demanda-titulo">
+                    <!-- O título é preenchido pelo JavaScript depois de buscar a demanda -->
+                    <h1 id="detalhes-demanda-titulo-texto">Carregando...</h1>
+                    <hr>
+                </div>
+                <div class="detalhes-demanda-header-botao">
+                    <button class="detalhes-demanda-btn-fechar" type="button">X</button>
+                </div>
+            </div>
+            <!-- Informações da demanda (os "-" são trocados pelo JavaScript) -->
+            <dl class="detalhes-demanda-info">
+                <div>
+                    <dt>Status</dt>
+                    <dd id="info-status">-</dd>
+                </div>
+                <div>
+                    <dt>Prioridade</dt>
+                    <dd id="info-prioridade">-</dd>
+                </div>
+                <div>
+                    <dt>Tipo</dt>
+                    <dd id="info-tipo">-</dd>
+                </div>
+                <div>
+                    <dt>Projeto</dt>
+                    <dd id="info-projeto">-</dd>
+                </div>
+                <div>
+                    <dt>Responsável</dt>
+                    <dd id="info-responsavel">-</dd>
+                </div>
+                <div>
+                    <dt>Prazo de finalização</dt>
+                    <dd id="info-prazo">-</dd>
+                </div>
+                <div>
+                    <dt>Criada em</dt>
+                    <dd id="info-criacao">-</dd>
+                </div>
+                <div>
+                    <dt>Última atualização</dt>
+                    <dd id="info-atualizacao">-</dd>
+                </div>
+            </dl>
+            <div class="janela-body">
+                <!-- Descrição da demanda (Markdown) -->
+                <div class="detalhes-demanda-desc">
+                    <div class="detalhes-demanda-desc-header">
+                        <!-- Barra de ferramentas da descrição -->
+                        <div class="detalhes-demanda-toolbar">
+                            <!-- Botões da esquerda: importar, baixar e imprimir -->
+                            <div class="detalhes-demanda-toolbar-botoes">
+                                <button id="detalhes-demanda-toolbar-btn-importar" class="detalhes-demanda-toolbar-btn">📤</button>
+                                <button id="detalhes-demanda-toolbar-btn-baixar" class="detalhes-demanda-toolbar-btn">📥</button>
+                                <button id="detalhes-demanda-toolbar-btn-imprimir" class="detalhes-demanda-toolbar-btn">🖨️</button>
+                                <!-- Campo de arquivo escondido, aberto pelo botão de importar (apenas Markdown ou texto) -->
+                                <input type="file" id="detalhes-demanda-input-importar" accept=".md,text/markdown,text/plain" hidden>
+                            </div>
+                            <div class="detalhes-demanda-desc-titulo">
+                                <h2>Descrição</h2>
+                            </div>
+                            <!-- Botões da direita: recarregar, editar e fechar a edição -->
+                            <div class="detalhes-demanda-toolbar-botoes">
+                                <button id="detalhes-demanda-toolbar-btn-recarregar" class="detalhes-demanda-toolbar-btn" type="button">🔄</button>
+                                <button id="detalhes-demanda-toolbar-btn-editar" class="detalhes-demanda-toolbar-btn">✏️</button>
+                                <!-- Começa desabilitado, só é usado durante a edição -->
+                                <button id="detalhes-demanda-toolbar-btn-fechar" class="detalhes-demanda-toolbar-btn" disabled>✖️</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Área onde o texto da descrição é mostrado (e editado) -->
+                    <div class="detalhes-demanda-desc-body">
+                        <div class="detalhes-demanda-desc-texto">
+                            <div class="detalhes-demanda-desc-texto-editavel"></div>
+                        </div>
+                    </div>
+                </div>    
+                <!-- Lista de tarefas da demanda -->
+                <div class="detalhes-demanda-tarefas">
+                    <form id="detalhes-demanda-form-lista-tarefas">
+                        <!-- As tarefas são adicionadas aqui pelo JavaScript -->
+                        <ul class="detalhes-demanda-tarefas-lista">
+                        </ul>
+                    </form>
+                </div>
+            </div>
+            <div class="janela-footer">
+                <div class="detalhes-demanda-janela-footer">
+                    <!-- Barra de progresso das tarefas concluídas (o valor é atualizado pelo JavaScript) -->
+                    <div class="detalhes-demanda-progresso">
+                        <progress class="detalhes-demanda-barra-progresso" id="detalhes-demanda-progresso_id" name="progresso" value="70" max="100">70%</progress>
+                    </div>
+                    <div class="detalhes-demanda-botoes">
+                        <!-- Botão de entregar envia o formulário da lista de tarefas -->
+                        <button class="detalhes-demanda-btn-entregar" type="submit" form="detalhes-demanda-form-lista-tarefas">Entregar</button>
+                    </div>
+                </div>
+                <!-- Mensagens de aviso da janela -->
+                <div class="detalhes-demanda-janela-footer-mensagens">
+                    <div class="detalhes-demanda-janela-footer-mensagem invisivel">
+                        <div id="detalhes-demanda-janela-footer-mensagem-texto" class="invisivel">...</div>
+                        <button id="detalhes-demanda-janela-footer-mensagem-fechar" class="invisivel">X</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Janela de comentários da demanda -->
+    <section>
+        <div class="janela janela-detalhes-demandas-comentarios">
+            <div class="janela-header">
+                <div class="detalhes-demanda-titulo">
+                    <h1 id="detalhes-demanda-comentario-titulo">Meus Comentários</h1>
+                </div>
+            </div>
+            <div class="janela-body janela-detalhes-demandas-comentarios-body">
+                <div class="detalhes-demanda-comentario-textbox">
+                    <div class="detalhes-demanda-comentario-form">
+                        <!-- Formulário para registrar um novo comentário -->
+                        <form id="detalhes-demanda-form-comentario">
+                            <div class="detalhes-demanda-div-comentario">
+                                <!-- Obrigatório e com limite de 900 caracteres -->
+                                <textarea id="comentario-texto" name="comentario-usuario" rows="5" cols="40" maxlength="900" placeholder="Digite seu comentário aqui..." required></textarea>
+                            </div>
+                            <div class="detalhes-demanda-div-botao">
+                                <button type="submit" id="btn-registrar-comentario">Registrar comentário</button>
+                            </div>
+                            <!-- Mensagem de erro do comentário -->
+                            <p id="comentario-mensagem" class="mensagem-erro"></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="janela-footer">
+                <!-- Lista dos comentários registrados preenchida pelo JavaScript -->
+                <div id="detalhes-demanda-comentarios-lista" class="detalhes-demanda-comentarios-usuario"></div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
