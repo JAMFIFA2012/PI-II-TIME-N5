@@ -1,20 +1,23 @@
+// Configurações
 const PORTA = 3000 // Porta que o servidor estiver rodando
-const API_BASE_URL = `http://localhost:${PORTA}`;
+const API_BASE_URL = `http://localhost:${PORTA}`; // Endereço base de todas as requisições
 
 
-async function loginApi(email, senha) {
+// Envia o email e a senha para fazer login
+async function loginAPI(email, senha) {
   const resposta = await fetch(`${API_BASE_URL}/login`, {
     method : "POST",
     headers : {
-      "Content-Type" : "application/json"
+      "Content-Type" : "application/json" // Avisa que o corpo é JSON
     },
-    body: JSON.stringify({email, senha})
+    body: JSON.stringify({email, senha}) // Converte o objeto para texto JSON
   });
   return await tratarRespostaAPI(resposta);
 }
 
 
-async function logoutApi() {
+// Encerra a sessão do usuário
+async function logoutAPI() {
   const resposta = await fetch(`${API_BASE_URL}/logout`, {
     method : "POST"
   });
@@ -22,31 +25,140 @@ async function logoutApi() {
 }
 
 
+// Lista os usuários, podendo filtrar pelo nome do grupo
 async function listarUsuariosAPI(grupo = "") {
     let url = `${API_BASE_URL}/usuarios`;
 
+    // Só adiciona o filtro na URL se o grupo foi informado
     if(grupo) {
-        url += `?grupo=${encodeURIComponent(grupo)}`;
+        url += `?grupo=${encodeURIComponent(grupo)}`; // encodeURIComponent evita problemas com espaços e caracteres especiais
     }
 
     const resposta = await fetch(url);
-    console.log(resposta);
+    console.log(resposta); // Mostra a resposta no console
     return await tratarRespostaAPI(resposta);
 }
 
 
+// Busca um usuário pelo id
 async function buscarUsuarioAPI(id) {
     const resposta = await fetch(`${API_BASE_URL}/usuarios/${id}`);
     return await tratarRespostaAPI(resposta);
 }
 
 
+// Lista as demandas aplicando os filtros, a busca e a ordenação
+async function listarDemandasAPI(filtros) {
+    const url = `${API_BASE_URL}/demandas?status=${filtros.status}&prioridade=${filtros.prioridade}&tipo=${filtros.tipo}&projeto=${filtros.projeto}&responsavel=${filtros.responsavel}&busca=${encodeURIComponent(filtros.busca)}&ordenar=${filtros.ordenar}&direcao=${filtros.direcao}`;
+    const resposta = await fetch(url);
+    return await tratarRespostaAPI(resposta);
+}
 
 
+// Busca as opções dos filtros (projetos e responsáveis)
+async function listarFiltrosDemandasAPI() {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/filtros`);
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Busca os detalhes de uma demanda, com as tarefas
+async function buscarDemandaAPI(id) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${id}`);
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Lista os comentários de uma demanda
+async function listarComentariosDemandaAPI(id) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${id}/comentarios`);
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Registra um comentário em uma demanda
+async function registrarComentarioAPI(id, conteudo) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${id}/comentarios`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({conteudo})
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Marca uma tarefa como concluída ou não concluída (true ou false)
+async function atualizarStatusTarefaAPI(idDemanda, idTarefa, concluida) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${idDemanda}/tarefas/${idTarefa}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({concluida})
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Inicia a demanda (Aberta -> Em andamento)
+async function iniciarDemandaAPI(id) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${id}/iniciar`, {
+        method: "POST"
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Entrega a demanda (Em andamento -> Em revisão)
+async function entregarDemandaAPI(id) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${id}/entregar`, {
+        method: "POST"
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Busca a descrição (Markdown e HTML) de uma demanda ou, se informar o idTarefa, de uma tarefa
+async function buscarDescricaoAPI(idDemanda, idTarefa = null) {
+    let url = `${API_BASE_URL}/demandas/${idDemanda}`;
+
+    // Se foi informada uma tarefa, a URL passa a apontar para ela
+    if (idTarefa !== null) {
+        url += `/tarefas/${idTarefa}`;
+    }
+
+    const resposta = await fetch(`${url}/descricao`);
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Salva a descrição em Markdown de uma demanda ou, se informar o idTarefa, de uma tarefa
+async function salvarDescricaoAPI(idDemanda, idTarefa, markdown) {
+    let url = `${API_BASE_URL}/demandas/${idDemanda}`;
+
+    if (idTarefa !== null) {
+        url += `/tarefas/${idTarefa}`;
+    }
+
+    const resposta = await fetch(`${url}/descricao`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({markdown})
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Trata a resposta de todas as requisições: devolve os dados ou lança um erro com a mensagem do servidor
 async function tratarRespostaAPI(resposta) {
-    const dados = await resposta.json();
+    const dados = await resposta.json(); // Converte a resposta JSON em objeto
+    // Se o status não for de sucesso, lança erro com a mensagem enviada pelo servidor
     if(!resposta.ok) {
-        const mensagem = dados.mensagem || "Erro na requisição";
+        const mensagem = dados.mensagem || "Erro na requisição"; // Mensagem padrão se o servidor não enviar nenhuma
         throw new Error(mensagem)
     }
     return dados;

@@ -1,4 +1,6 @@
-/*
+/* Autor: Alisson Gabriel Sanita */
+
+/* Códigos usados para tipo/prioridade/status/tipo_alteracao
 TIPO: 1 = Tarefa; 2 = Defeito; 3 = Melhoria; 4 = Documentação
 PRIORIDADE: 1 = Crítica; 2 = Alta; 3 = Média; 4 = Baixa
 STATUS: 1 = Aberta; 2 = Andamento; 3 = Em Revisão; 4 = Concluida; 5 = Cancelada
@@ -18,16 +20,36 @@ DROP TABLE PROJETO;
 */
 
 -- Criar tabelas
+
+-- Tabela Projeto - Agrupa as demandas
+-- Possui: 
+-- Código do Projeto (até 3 dígitos numéricos),
+-- Nome do projeto (até 48 caracteres, não pode ser nulo),
+-- Descrição do Projeto (até 1200 caracteres)
 Create table PROJETO
 (cod_projeto number(3) constraint pk_cod_projeto primary key,
 nome_projeto varchar2(48) NOT NULL,
 descricao_projeto varchar2(1200));
 
+-- Tabela Grupo - São os perfis de acesso dos usuários
+-- Possui:
+-- Código do Grupo (até 1 digito numérico),
+-- Nome do Grupo (até 16 caracteres, não pode ser nulo e deve ser Administrador, Líder ou Membro),
+-- Permissões (Deve ter exatamente 12 caracteres e não pode ser nulo)
 Create table GRUPO
  (cod_grupo number(1) constraint pk_cod_grupo primary key, CONSTRAINT cods_disponiveis_grupo CHECK (cod_grupo BETWEEN 0 AND 2),
  nome_grupo varchar2(16) NOT NULL, CONSTRAINT nomes_disponiveis_grupo CHECK (nome_grupo IN ('Administrador', 'Líder', 'Membro')),
  permissoes varchar2(12) NOT NULL, CONSTRAINT tamanho_permissoes CHECK (LENGTH(permissoes) = 12));
 
+
+-- Tabela Usuário - Registro dos usuários que usam o sistema
+-- Possui:
+-- ID do usuário (até 8 digitos numérios),
+-- Código do Grupo que pertence (Até 1 dígito numérico e não pode ser nulo),
+-- Nome do Usuário (Até 120 caracteres e não pode ser nulo),
+-- Sobrenome do Usuário (Até 120 caracteres e não pode ser nulo),
+-- Email do Usuário (Até 180 caracteres, não pode ser nulo, deve ser único e deve ter ao menos 1 caractere antes e depois de @ e de .),
+-- Senha Hash (Até 60 caracteres, não pode ser nula e deve começar com $2b$12$%)
 Create table USUARIO
  (id_usuario number(8) constraint pk_id_usuario primary key,
  cod_grupo number(1) constraint fk_codgrupo references grupo(cod_grupo) NOT NULL,
@@ -36,11 +58,32 @@ Create table USUARIO
  email varchar2(180) NOT NULL UNIQUE, CONSTRAINT padrao_email CHECK (email LIKE '_%@_%._%'),
  senha_hash varchar2(60) NOT NULL, CONSTRAINT padrao_bcrypt CHECK (senha_hash LIKE '$2b$12$%'));
 
+-- Tabela Participa - Relaciona os usuários aos projetos (relacionamento N:N)
+-- Possui:
+-- Código do Projeto (até 3 dígitos numéricos, referencia a tabela PROJETO),
+-- ID do usuário (até 8 dígitos numéricos, referencia a tabela USUARIO),
+-- A chave primária é composta pelos dois campos, para impedir o mesmo usuário de ser vinculado duas vezes no mesmo projeto)
 Create table PARTICIPA
  (cod_projeto number(3) constraint fk_cod_projeto_participa references projeto(cod_projeto),
  id_usuario number(8) constraint fk_identificador_participa references usuario(id_usuario),
  constraint pk_participa primary key (cod_projeto, id_usuario));
 
+-- Tabela Demanda - Principal tabela do sistema
+-- Uma demanda quando não é mais necessária deve recebe o status 5 (Cancelada)
+-- Possui:
+-- Código da Demanda (até 6 dígitos numéricos),
+-- Código do Projeto ao qual pertence (até 3 dígitos numéricos e não pode ser nulo),
+-- ID do usuário responsável (até 8 dígitos numéricos, pode ser nulo pois a atribuição pode ser feita depois),
+-- Título da Demanda (até 48 caracteres e não pode ser nulo),
+-- Data de criação (não pode ser nula, registrada no cadastro),
+-- Data da última atualização (não pode ser nula, atualizada a cada alteração relevante),
+-- Prazo de finalização (pode ser nulo, pode ser definido depois),
+-- Tipo da Demanda (1 a 4, não pode ser nulo),
+-- Status da Demanda (1 a 5, não pode ser nulo),
+-- Prioridade da Demanda (1 a 4, não pode ser nula),
+-- Descrição curta (até 900 caracteres),
+-- Descrição em arquivo (BLOB para arquivo markdown)
+-- Os códigos de tipo, status e prioridade estão no início do arquivo
 Create table DEMANDA
  (cod_demanda number(6) constraint pk_cod_demanda primary key,
  cod_projeto number(3) constraint fk_cod_projeto_demanda references projeto(cod_projeto) NOT NULL,
@@ -55,6 +98,18 @@ Create table DEMANDA
  desc_curta_demanda varchar2(900),
  desc_arquivo_demanda BLOB);
 
+-- Tabela Tarefa - Divide uma demanda em partes menores
+-- Possui:
+-- Código da Tarefa (até 6 dígitos numéricos),
+-- Código da Demanda à qual pertence (até 6 dígitos numéricos e não pode ser nulo),
+-- Título da Tarefa (até 32 caracteres e não pode ser nulo),
+-- Data de criação (não pode ser nula),
+-- Prazo da tarefa (não pode ser nulo),
+-- Tipo da Tarefa (1 a 4, não pode ser nulo),
+-- Status da Tarefa (1 a 5, não pode ser nulo),
+-- Prioridade da Tarefa (1 a 4, não pode ser nula),
+-- Descrição curta (até 900 caracteres),
+-- Descrição em arquivo (BLOB para arquivo markdown)
 Create table TAREFA
  (cod_tarefa number(6) constraint pk_cod_tarefa primary key,
  cod_demanda number(6) constraint fk_cod_demanda_tarefa references demanda(cod_demanda) NOT NULL,
@@ -67,6 +122,16 @@ Create table TAREFA
  desc_curta_tarefa varchar2(900),
  desc_arquivo_tarefa BLOB);
 
+-- Tabela Hist_Alt - Histórico de alterações relevantes das demandas
+-- Os registros não devem ser apagados, nem quando a demanda é cancelada
+-- Possui:
+-- Código do Histórico (até 8 dígitos numéricos),
+-- ID do usuário que fez a alteração (até 8 dígitos numéricos e não pode ser nulo),
+-- Código da Demanda alterada (até 6 dígitos numéricos e não pode ser nulo),
+-- Tipo da Alteração (1 a 5, não pode ser nulo),
+-- Data e hora da alteração (não pode ser nula),
+-- Valor anterior (até 120 caracteres, pode ser nulo, quando por exemplo, estava vazio),
+-- Valor novo (até 120 caracteres e não pode ser nulo)
 Create table HIST_ALT
  (cod_hist number(8) constraint pk_cod_hist primary key,
  id_usuario number(8) constraint fk_identificador_hist references usuario(id_usuario) NOT NULL,
@@ -76,6 +141,14 @@ Create table HIST_ALT
  valor_anterior varchar2(120),
  valor_novo varchar2(120) NOT NULL);
 
+-- Tabela Comentario - Comentários registrados pelos usuários nas demandas
+-- (dúvidas, observações, justificativas ou atualizações de andamento)
+-- Possui:
+-- Código do Comentário (até 6 dígitos numéricos),
+-- ID do usuário que comentou (até 8 dígitos numéricos e não pode ser nulo),
+-- Código da Demanda comentada (até 6 dígitos numéricos e não pode ser nulo),
+-- Conteúdo (até 900 caracteres e não pode ser nulo),
+-- Data e hora do comentário (não pode ser nula)
 Create table COMENTARIO
  (cod_comentario number(6) constraint pk_cod_comentario primary key,
  id_usuario number(8) constraint fk_identificador_comentario references usuario(id_usuario) NOT NULL,
@@ -86,7 +159,9 @@ Create table COMENTARIO
 
 -- Inserir dados
 
-/* Permissões (1 = Verdadeiro; 0 = Falso):
+/* Permissões (1 = Verdadeiro; 0 = Falso)
+Cada posição da string de 12 caracteres da tabela GRUPO corresponde a uma permissão, na ordem abaixo
+(a primeira da lista é a posição 1 e a última é a posição 12):
 
 - visualizar todos os projetos/usuários/demandas;
 - editar qualquer demanda;
@@ -104,6 +179,7 @@ Create table COMENTARIO
 - alterar o status das demandas atribuídas a ele de Aberta para Em andamento e de Em andamento para Em revisão.
 */
 
+-- Grupos (perfis de acesso): 2 = Administrador, 1 = Líder, 0 = Membro
 INSERT INTO GRUPO
  VALUES(2, 'Administrador', '111111111111');
  
@@ -120,6 +196,7 @@ INSERT INTO GRUPO
  (Membro)           Email: membro@exemplo.com          Senha: Membro123@
 */
 
+-- As senhas são armazenadas apenas como hash bcrypt
 INSERT INTO USUARIO
  VALUES(0, 2, 'Felipe', 'Almeida', 'administrador@exemplo.com', '$2b$12$0N6NaZr.YR5maGwkPpYUneBJycZZjEkiCgaudNYbLQx6cmGZhP3tO');
 

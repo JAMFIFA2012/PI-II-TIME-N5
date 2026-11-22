@@ -9,7 +9,7 @@ form_login.addEventListener("submit", async (event) => {
     const email = document.querySelector("#email-id").value.trim();
     const senha = document.querySelector("#senha-id").value;
     try {
-      await loginApi(email, senha);
+      await loginAPI(email, senha);
     } catch (erro) {
         console.error("Erro no login:", erro.message);
     }
@@ -35,7 +35,7 @@ btn_usuarios_membros.addEventListener("click", async (event) => {
 
 btn_logout.addEventListener("click", async (event) => {
     try {
-        await logoutApi();
+        await logoutAPI();
     } catch (erro) {
         console.error("Erro no logout:", erro.message);
     }
