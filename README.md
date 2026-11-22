@@ -1,3 +1,6 @@
+
+<!-- Autor: Alisson Gabriel Sanita -->
+
 # Servidor e Banco de Dados
 
 ### Instruções para configurar

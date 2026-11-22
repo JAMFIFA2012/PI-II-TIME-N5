@@ -1,5 +1,5 @@
 // Configurações
-const PORTA = 3000 // Porta que o servidor estiver rodando
+const PORTA = 5500 // Porta que o servidor estiver rodando
 const API_BASE_URL = `http://localhost:${PORTA}`; // Endereço base de todas as requisições
 
 
@@ -149,6 +149,81 @@ async function salvarDescricaoAPI(idDemanda, idTarefa, markdown) {
         },
         body: JSON.stringify({markdown})
     });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Busca os dados do usuário logado
+async function buscarSessaoAPI() {
+    const resposta = await fetch(`${API_BASE_URL}/sessao`);
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Busca os números do dashboard (totais por status, prioridade e tipo, críticas e próximas do prazo)
+async function buscarDashboardAPI() {
+    const resposta = await fetch(`${API_BASE_URL}/dashboard`);
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Lista os projetos que o usuário pode ver
+async function listarProjetosAPI() {
+    const resposta = await fetch(`${API_BASE_URL}/projetos`);
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Lista os usuários que participam de um projeto
+async function listarMembrosProjetoAPI(idProjeto) {
+    const resposta = await fetch(`${API_BASE_URL}/projetos/${idProjeto}/membros`);
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Cadastra uma demanda ("dados" é para ser um objeto {projeto, titulo, descCurta, tipo, prioridade, responsavel, prazo})
+async function cadastrarDemandaAPI(dados) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(dados)
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Edita uma demanda ("dados" é para ser um objeto {projeto, titulo, descCurta, tipo, prioridade, responsavel, prazo})
+async function editarDemandaAPI(id, dados) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(dados)
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Lista o histórico de alterações (idDemanda faz trazer só o histórico dela)
+async function listarHistoricoAPI(idDemanda = "") {
+    let url = `${API_BASE_URL}/historico`;
+
+    // Compara com "" porque o código 0 é válido e é considerado como falso
+    if (idDemanda !== "") {
+        url += `?demanda=${idDemanda}`;
+    }
+
+    const resposta = await fetch(url);
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Lista todos os comentários de todas as demandas
+async function listarComentariosAPI() {
+    const resposta = await fetch(`${API_BASE_URL}/comentarios`);
     return await tratarRespostaAPI(resposta);
 }
 

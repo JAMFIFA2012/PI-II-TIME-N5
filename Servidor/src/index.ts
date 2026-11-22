@@ -30,6 +30,8 @@ for (const pasta of ["css", "js"]) {
   app.use(`/${pasta}`, express.static(path.join(pastaFrontend, pasta)));
 }
  
+const formatoData = new Intl.DateTimeFormat("pt-BR");
+
  
 // Cria o pool de conexões, liga o servidor e prepara o encerramento
 async function iniciarServidor() {
@@ -84,6 +86,15 @@ async function escopoDemandas(idUsuario: number, grupo: number) {
     // Nos demais casos, enxerga apenas as demandas atribuídas a ele
     return {condicao: "d.id_usuario = :usuario", binds: {usuario: idUsuario}};
 }
+
+async function registrarHistorico(conn: any, idUsuario: number, idDemanda: number, tipo: number, anterior: string | null, novo: string) {
+    await conn.execute(
+        `INSERT INTO hist_alt (cod_hist, id_usuario, cod_demanda, tipo_alteracao, data_hora_historico, valor_anterior, valor_novo)
+         VALUES ((SELECT NVL(MAX(cod_hist), -1) + 1 FROM hist_alt),
+                 :usuario, :demanda, :tipo, SYSDATE, :anterior, :novo)`,
+        {usuario: idUsuario, demanda: idDemanda, tipo, anterior, novo}
+    );
+}
  
 iniciarServidor();
  
@@ -132,8 +143,11 @@ app.use("/pages", (req: Request, res: Response, next: NextFunction) => {
 app.use("/usuarios", exigirLogin, exigirPermissao(Permissao.VISUALIZAR_TUDO));
 app.use("/comentarios", exigirLogin, exigirPermissao(6)); // 6 = VER_TODOS_COMENTARIOS
 app.use("/demandas", exigirLogin);
+app.use("/projetos", exigirLogin);
+app.use("/dashboard", exigirLogin);
+app.use("/historico", exigirLogin, exigirPermissao(Permissao.VER_HISTORICO));
  
- 
+
 // Rota de teste
 app.get("/", async (req: Request, res: Response, next: NextFunction) => {
     res.send("Olá, Mundo!");
@@ -213,8 +227,13 @@ app.get("/comentarios", async (req: Request, res: Response) => {
     try {
         conn = await getConn();
         const result = await conn.execute(
-        `SELECT cod_comentario, id_usuario, cod_demanda, conteudo, data_hora_comentario
-        FROM comentario`
+        `SELECT c.cod_comentario AS "id", c.cod_demanda AS "demanda", d.titulo_demanda AS "tituloDemanda",
+                u.nome_usuario || ' ' || u.sobrenome_usuario AS "usuario",
+                c.conteudo AS "conteudo", c.data_hora_comentario AS "dataHora"
+           FROM comentario c
+           JOIN demanda d ON d.cod_demanda = c.cod_demanda
+           JOIN usuario u ON u.id_usuario = c.id_usuario
+          ORDER BY c.data_hora_comentario DESC, c.cod_comentario DESC`
         );
         return res.status(200).json(result.rows ?? null)
     } catch (erro) {
@@ -354,7 +373,8 @@ app.get("/demandas/:id", async (req: Request, res: Response) => {
             `SELECT d.cod_demanda AS "id", d.titulo_demanda AS "titulo", d.status_demanda AS "status",
                     d.prioridade_demanda AS "prioridade", d.tipo_demanda AS "tipo",
                     d.prazo_demanda AS "prazo", d.desc_arquivo_demanda AS "arquivo",
-                    p.nome_projeto AS "projeto",
+                    p.nome_projeto AS "projeto", d.desc_curta_demanda AS "descCurta",
+                    d.cod_projeto AS "codProjeto", d.id_usuario AS "idResponsavel",
                     (SELECT u.nome_usuario || ' ' || u.sobrenome_usuario
                        FROM usuario u
                       WHERE u.id_usuario = d.id_usuario) AS "responsavel",
@@ -776,4 +796,360 @@ app.put("/demandas/:idDemanda/tarefas/:idTarefa/descricao", async (req: Request,
         if (conn) await conn.close();
     }
 });
- 
+
+// Dashboard (conta as demandas que o usuário pode ver)
+app.get("/dashboard", async (req: Request, res: Response) => {
+    const usuario = req.session.usuario;
+    if (!usuario) return res.status(401).json({mensagem: "É necessário fazer login."});
+
+    let conn;
+    try {
+        const escopo = await escopoDemandas(usuario.id, usuario.grupo);
+        conn = await getConn();
+
+        // Busca os campos necessários para contar
+        const resultado = await conn.execute<any>(
+            `SELECT d.cod_demanda AS "id", d.titulo_demanda AS "titulo", d.status_demanda AS "status",
+                    d.prioridade_demanda AS "prioridade", d.tipo_demanda AS "tipo", d.prazo_demanda AS "prazo"
+               FROM demanda d
+              WHERE ${escopo.condicao}`,
+            escopo.binds
+        );
+        const demandas = resultado.rows ?? [];
+
+        // Data limite (7 dias)
+        const limite = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+        // As contagens feitas com filtros dos códigos de status, prioridade e tipo
+        return res.status(200).json({
+            total: demandas.length,
+            porStatus: {
+                1: demandas.filter((d) => d.status === 1).length,
+                2: demandas.filter((d) => d.status === 2).length,
+                3: demandas.filter((d) => d.status === 3).length,
+                4: demandas.filter((d) => d.status === 4).length,
+                5: demandas.filter((d) => d.status === 5).length
+            },
+            porPrioridade: {
+                1: demandas.filter((d) => d.prioridade === 1).length,
+                2: demandas.filter((d) => d.prioridade === 2).length,
+                3: demandas.filter((d) => d.prioridade === 3).length,
+                4: demandas.filter((d) => d.prioridade === 4).length
+            },
+            porTipo: {
+                1: demandas.filter((d) => d.tipo === 1).length,
+                2: demandas.filter((d) => d.tipo === 2).length,
+                3: demandas.filter((d) => d.tipo === 3).length,
+                4: demandas.filter((d) => d.tipo === 4).length
+            },
+            // Demandas críticas ainda não concluídas ou canceladas
+            criticasAbertas: demandas.filter((d) => d.prioridade === 1 && d.status < 4),
+            // Prazo até o limite e ainda não encerrada
+            proximasDoPrazo: demandas.filter((d) => d.prazo && d.prazo <= limite && d.status < 4)
+        });
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao buscar dados do dashboard."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+
+// Lista os projetos que o usuário pode ver
+app.get("/projetos", async (req: Request, res: Response) => {
+    const usuario = req.session.usuario;
+    if (!usuario) return res.status(401).json({mensagem: "É necessário fazer login."});
+
+    let conn;
+    try {
+        conn = await getConn();
+        let sql = `SELECT p.cod_projeto AS "id", p.nome_projeto AS "nome", p.descricao_projeto AS "descricao" FROM projeto p`;
+        const binds: any = {};
+
+        // Quem não pode ver tudo vai ver apenas os projetos que participa
+        if (!(await usuarioTemPermissao(usuario.grupo, Permissao.VISUALIZAR_TUDO))) {
+            sql += ` WHERE p.cod_projeto IN (SELECT cod_projeto FROM participa WHERE id_usuario = :usuario)`;
+            binds.usuario = usuario.id;
+        }
+        sql += ` ORDER BY p.nome_projeto`;
+
+        const resultado = await conn.execute<any>(sql, binds);
+        return res.status(200).json(resultado.rows ?? []);
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao buscar projetos."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+
+// Lista os usuários de um projeto
+app.get("/projetos/:id/membros", exigirPermissao(Permissao.ALTERAR_STATUS_PRIORIDADE_RESPONSAVEL), async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    let conn;
+    try {
+        conn = await getConn();
+        const resultado = await conn.execute<any>(
+            `SELECT u.id_usuario AS "id", u.nome_usuario || ' ' || u.sobrenome_usuario AS "nome"
+               FROM participa pa
+               JOIN usuario u ON u.id_usuario = pa.id_usuario
+              WHERE pa.cod_projeto = :id
+              ORDER BY "nome"`,
+            {id}
+        );
+        return res.status(200).json(resultado.rows ?? []);
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao buscar membros do projeto."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+
+// Cadastro de demandas
+app.post("/demandas", exigirPermissao(Permissao.CRIAR_DEMANDA), async (req: Request, res: Response) => {
+    const usuario = req.session.usuario;
+    if (!usuario) return res.status(401).json({mensagem: "É necessário fazer login."});
+
+    const {projeto, titulo, descCurta, tipo, prioridade, responsavel, prazo} = req.body ?? {};
+
+    // Valida os dados enviados
+    if (typeof projeto !== "number") {
+        return res.status(400).json({mensagem: "É necessário escolher um projeto."});
+    }
+    if (typeof titulo !== "string" || !titulo.trim() || titulo.length > 48) {
+        return res.status(400).json({mensagem: "O título deve ter entre 1 a 48 caracteres."});
+    }
+    if (typeof descCurta === "string" && descCurta.length > 900) {
+        return res.status(400).json({mensagem: "A descrição curta deve ter até 900 caracteres."});
+    }
+    if (![1, 2, 3, 4].includes(tipo) || ![1, 2, 3, 4].includes(prioridade)) {
+        return res.status(400).json({mensagem: "Tipo ou prioridade inválidos."});
+    }
+
+    let conn;
+    try {
+        conn = await getConn();
+
+        // Quem não pode ver tudo só cria demandas nos projetos em que participa (Líder)
+        if (!(await usuarioTemPermissao(usuario.grupo, Permissao.VISUALIZAR_TUDO))) {
+            const rParticipa = await conn.execute<any>(
+                `SELECT COUNT(*) AS "total" FROM participa WHERE cod_projeto = :projeto AND id_usuario = :usuario`,
+                {projeto, usuario: usuario.id}
+            );
+            if (rParticipa.rows?.[0].total === 0) {
+                return res.status(403).json({mensagem: "Você não participa deste projeto."});
+            }
+        }
+
+        // A demanda sempre começa como Aberta, o responsável e o prazo podem ficar vazios para adicionar depois
+        await conn.execute<any>(
+            `INSERT INTO demanda (cod_demanda, cod_projeto, id_usuario, titulo_demanda, dt_criacao_demanda,
+                                  dt_atualizacao_demanda, prazo_demanda, tipo_demanda, status_demanda,
+                                  prioridade_demanda, desc_curta_demanda)
+             VALUES ((SELECT NVL(MAX(cod_demanda), -1) + 1 FROM demanda),
+                     :projeto, :responsavel, :titulo, SYSDATE, SYSDATE, :prazo, :tipo, 1, :prioridade, :descCurta)`,
+            {
+                projeto,
+                responsavel: responsavel ?? null,
+                titulo: titulo.trim(),
+                prazo: prazo ? new Date(prazo + "T00:00:00") : null, // Para virar a data quando for meia-noite
+                tipo,
+                prioridade,
+                descCurta: descCurta || null
+            },
+            {autoCommit: true}
+        );
+
+        return res.status(201).json({mensagem: "Demanda cadastrada."});
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao cadastrar demanda."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+
+// Edição de demanda
+app.put("/demandas/:id", async (req: Request, res: Response) => {
+    const usuario = req.session.usuario;
+    if (!usuario) return res.status(401).json({mensagem: "É necessário fazer login."});
+
+    const id = Number(req.params.id);
+    const {titulo, descCurta, tipo, prioridade, status, responsavel, prazo} = req.body ?? {};
+
+    // Valida os dados enviados
+    if (typeof titulo !== "string" || !titulo.trim() || titulo.length > 48) {
+        return res.status(400).json({mensagem: "O título deve ter entre 1 e 48 caracteres."});
+    }
+    if (typeof descCurta === "string" && descCurta.length > 900) {
+        return res.status(400).json({mensagem: "A descrição curta deve ter até 900 caracteres."});
+    }
+    if (![1, 2, 3, 4].includes(tipo) || ![1, 2, 3, 4].includes(prioridade) || ![1, 2, 3, 4, 5].includes(status)) {
+        return res.status(400).json({mensagem: "Tipo, prioridade ou status inválidos."});
+    }
+
+    const novoResponsavel = responsavel ?? null; // null quando está sem responsável
+    const novoPrazo = prazo ? new Date(prazo + "T00:00:00") : null;
+
+    let conn;
+    try {
+        conn = await getConn();
+
+        // Dados atuais da demanda para comparar com os novos
+        const rDemanda = await conn.execute<any>(
+            `SELECT d.cod_projeto AS "projeto", d.status_demanda AS "status", d.prioridade_demanda AS "prioridade",
+                    d.id_usuario AS "responsavel", d.prazo_demanda AS "prazo",
+                    (SELECT u.nome_usuario || ' ' || u.sobrenome_usuario
+                       FROM usuario u
+                      WHERE u.id_usuario = d.id_usuario) AS "nomeResponsavel"
+               FROM demanda d
+              WHERE d.cod_demanda = :id`,
+            {id}
+        );
+        const demanda = rDemanda.rows?.[0];
+        if (!demanda) return res.status(404).json({mensagem: "Demanda não encontrada."});
+
+        // Quem pode editar qualquer demanda não precisa verificar se participa do projeto
+        if (!(await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_QUALQUER_DEMANDA))) {
+            const editaProjetos = await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_DEMANDA_PROJETO);
+            const rParticipa = await conn.execute<any>(
+                `SELECT COUNT(*) AS "total" FROM participa WHERE cod_projeto = :projeto AND id_usuario = :usuario`,
+                {projeto: demanda.projeto, usuario: usuario.id}
+            );
+            if (!editaProjetos || rParticipa.rows?.[0].total === 0) {
+                return res.status(403).json({mensagem: "Você não tem permissão para editar esta demanda."});
+            }
+        }
+
+        // Demandas concluídas ou canceladas não podem mais ser editadas
+        if (demanda.status === 4 || demanda.status === 5) {
+            return res.status(400).json({mensagem: "Demandas concluídas ou canceladas não podem ser editadas."});
+        }
+
+        // Altera status, prioridade ou responsável precisa de permissão para isso
+        const mudouRestrito = status !== demanda.status || prioridade !== demanda.prioridade || novoResponsavel !== demanda.responsavel;
+        if (mudouRestrito && !(await usuarioTemPermissao(usuario.grupo, Permissao.ALTERAR_STATUS_PRIORIDADE_RESPONSAVEL))) {
+            return res.status(403).json({mensagem: "Você não pode alterar status, prioridade ou responsável."});
+        }
+
+        // Confere as regras do fluxo da demanda se o status mudou
+        if (status !== demanda.status) {
+            // Próximos status permitidos
+            const permitidas: any = {1: [2, 5], 2: [3, 5], 3: [2, 4, 5]};
+            if (!permitidas[demanda.status].includes(status)) {
+                return res.status(400).json({mensagem: "Mudança de status não permitida."});
+            }
+            // Cancelar exige a permissão de cancelar
+            if (status === 5 && !(await usuarioTemPermissao(usuario.grupo, Permissao.CANCELAR_DEMANDA))) {
+                return res.status(403).json({mensagem: "Você não pode cancelar demandas."});
+            }
+            // Mudar para Em revisão só é possível com todas as tarefas concluídas
+            if (status === 3) {
+                const rTarefas = await conn.execute<any>(
+                    `SELECT COUNT(*) AS "pendentes" FROM tarefa WHERE cod_demanda = :id AND status_tarefa <> 4`,
+                    {id}
+                );
+                if (rTarefas.rows?.[0].pendentes > 0) {
+                    return res.status(400).json({mensagem: "É necessário concluir todas as tarefas primeiro."});
+                }
+            }
+        }
+
+        // Confere se o usuário escolhido existe e guarda o nome para registrar no histórico
+        let nomeResponsavel = "Sem responsável";
+        if (novoResponsavel !== null) {
+            const rUsuario = await conn.execute<any>(
+                `SELECT nome_usuario || ' ' || sobrenome_usuario AS "nome" FROM usuario WHERE id_usuario = :id`,
+                {id: novoResponsavel}
+            );
+            if (!rUsuario.rows?.[0]) return res.status(400).json({mensagem: "Responsável não encontrado."});
+            nomeResponsavel = rUsuario.rows[0].nome;
+        }
+
+        // Atualiza a demanda
+        await conn.execute<any>(
+            `UPDATE demanda
+                SET titulo_demanda = :titulo,
+                    desc_curta_demanda = :descCurta,
+                    tipo_demanda = :tipo,
+                    prioridade_demanda = :prioridade,
+                    status_demanda = :status,
+                    id_usuario = :responsavel,
+                    prazo_demanda = :prazo,
+                    dt_atualizacao_demanda = SYSDATE
+              WHERE cod_demanda = :id`,
+            {titulo: titulo.trim(), descCurta: descCurta || null, tipo, prioridade, status, responsavel: novoResponsavel, prazo: novoPrazo, id}
+        );
+
+        // Registra no histórico o que mudou (Tipos: 1 = status, 2 = responsável, 3 = prioridade, 4 = prazo, 5 = cancelamento)
+        if (status !== demanda.status) {
+            await registrarHistorico(conn, usuario.id, id, status === 5 ? 5 : 1, String(demanda.status), String(status));
+        }
+        if (prioridade !== demanda.prioridade) {
+            await registrarHistorico(conn, usuario.id, id, 3, String(demanda.prioridade), String(prioridade));
+        }
+        if (novoResponsavel !== demanda.responsavel) {
+            await registrarHistorico(conn, usuario.id, id, 2, demanda.nomeResponsavel, nomeResponsavel);
+        }
+        // O prazo é comparado como um texto
+        const prazoAntigo = demanda.prazo ? formatoData.format(demanda.prazo) : null;
+        const prazoNovo = novoPrazo ? formatoData.format(novoPrazo) : null;
+        if (prazoNovo !== prazoAntigo) {
+            await registrarHistorico(conn, usuario.id, id, 4, prazoAntigo, prazoNovo ?? "Sem prazo");
+        }
+
+        await conn.commit(); // Confirma o update e os insert no histórico
+
+        return res.status(200).json({mensagem: "Demanda atualizada."});
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao atualizar demanda."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+
+// Lista o histórico de alterações das demandas
+app.get("/historico", async (req: Request, res: Response) => {
+    const usuario = req.session.usuario;
+    if (!usuario) return res.status(401).json({mensagem: "É necessário fazer login."});
+
+    const demanda = req.query.demanda; // Código da demanda informado na URL (se tiver)
+
+    let conn;
+    try {
+        const escopo = await escopoDemandas(usuario.id, usuario.grupo);
+        const binds: any = escopo.binds;
+
+        let sql = `SELECT h.cod_hist AS "id", h.cod_demanda AS "demanda", d.titulo_demanda AS "tituloDemanda",
+                          h.tipo_alteracao AS "tipo", h.data_hora_historico AS "dataHora",
+                          h.valor_anterior AS "valorAnterior", h.valor_novo AS "valorNovo",
+                          u.nome_usuario || ' ' || u.sobrenome_usuario AS "usuario"
+                     FROM hist_alt h
+                     JOIN demanda d ON d.cod_demanda = h.cod_demanda
+                     JOIN usuario u ON u.id_usuario = h.id_usuario
+                    WHERE ${escopo.condicao}`;
+
+        // Filtra por uma demanda se ela foi informada
+        if (demanda) {
+            sql += " AND h.cod_demanda = :demanda";
+            binds.demanda = Number(demanda);
+        }
+        sql += " ORDER BY h.data_hora_historico DESC, h.cod_hist DESC";
+
+        conn = await getConn();
+        const resultado = await conn.execute<any>(sql, binds);
+        return res.status(200).json(resultado.rows ?? []);
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao buscar histórico."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});

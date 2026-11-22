@@ -1,3 +1,5 @@
+// Este arquivo deve ser apagado quando a tela de login for substituida
+
 const form_login = document.querySelector("#form_login")
 const btn_usuarios = document.querySelector("#btn_usuarios");
 const btn_usuarios_membros = document.querySelector("#btn_usuarios_membros");
