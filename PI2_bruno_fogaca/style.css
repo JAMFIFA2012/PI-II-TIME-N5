@@ -1,8 +1,12 @@
+/* Autor único: Bruno Fogaça dos Santos */
+/* Estilos visuais, organização das colunas, cartões, diálogos e adaptação a telas menores. */
+/* Padroniza o cálculo das dimensões dos elementos. */
 * { box-sizing: border-box; }
 :root {
   --ink: #152b4b; --muted: #5c7190; --line: #d8e7f2;
   --panel: rgba(255,255,255,.91); --blue: #dceaf5; --bg: #eaf3f9;
 }
+/* Aparência geral da página e tipografia. */
 body {
   margin: 0; min-height: 100vh; color: var(--ink);
   font-family: Inter, "Segoe UI", Arial, sans-serif;
@@ -15,6 +19,7 @@ button { cursor: pointer; color: inherit; }
   height: 50px; display:flex; align-items:center; padding: 0 14px;
   border-radius: 5px; background: #c9dce9; font-size: 22px; margin-bottom: 12px;
 }
+/* Layout principal e painéis reutilizados. */
 .app-layout { display: grid; grid-template-columns: 273px minmax(0, 1fr); gap: 17px; min-height: calc(100vh - 90px); }
 .panel { background: var(--panel); border: 7px solid rgba(190, 211, 226, .8); border-radius: 29px; }
 .sidebar { background: linear-gradient(160deg, #c8dbe8, #d5e3ed); padding: 12px 9px; }
@@ -32,6 +37,7 @@ button { cursor: pointer; color: inherit; }
 h1, h2, p { margin-top:0; }
 .project-header h1 { font-size:20px; margin-bottom:4px; }
 .project-header p { color:var(--muted); margin-bottom:0; font-size:14px; }
+/* Organização das colunas de demandas, tarefas e detalhes. */
 .columns { display:grid; grid-template-columns: 1fr 1.32fr 1fr; gap: 10px; flex:1; min-height: 0; }
 .column, .details { padding: 12px 12px 14px; min-width:0; }
 .section-heading, .details-heading { display:flex; align-items:center; justify-content:space-between; padding: 0 3px 10px; }
@@ -73,12 +79,14 @@ h1, h2, p { margin-top:0; }
 .empty { color:var(--muted); padding:18px 8px; font-size:14px; }
 .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); padding:10px 16px; background:#183453; color:white; border-radius:12px; opacity:0; pointer-events:none; transition:opacity .2s; }
 .toast.show { opacity:1; }
+/* Ajustes para tablets e telas de tamanho intermediário. */
 @media (max-width: 1120px) {
   .app-layout { grid-template-columns:220px minmax(0,1fr); }
   .columns { grid-template-columns:1fr 1.2fr; }
   .details { grid-column:1 / -1; }
   .description { margin-top:25px; }
 }
+/* Ajustes para telas pequenas, como celulares. */
 @media (max-width: 700px) {
   body { padding:8px; }
   .app-layout { grid-template-columns:1fr; }

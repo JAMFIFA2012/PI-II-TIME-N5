@@ -1,17 +1,23 @@
+// Autor único: Bruno Fogaça dos Santos
+// Este script controla os dados em memória e as ações da interface de projetos, demandas e tarefas.
+// Estado atual: projetos cadastrados e identificadores dos itens selecionados.
 const state = {
   projects: [],
   projectId: null, selectedTaskId: null, selectedDemandId: null
 };
+// Funções auxiliares para localizar elementos, obter dados e formatar textos exibidos.
 const $ = id => document.getElementById(id);
 const currentProject = () => state.projects.find(p => p.id === state.projectId);
 const allTasks = () => (currentProject()?.demands ?? []).flatMap(d => d.tasks.map(t => Object.assign(t, { demandId: d.id, demandName: d.name })));
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug = value => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"-");
 const pill = (value, prefix) => `<span class="pill ${prefix}-${slug(value)}">${esc(value)}</span>`;
+// Exibe uma mensagem temporária na interface.
 function toast(message) {
   $("toast").textContent = message; $("toast").classList.add("show");
   setTimeout(() => $("toast").classList.remove("show"), 2200);
 }
+// Atualiza as listas e os títulos conforme o projeto selecionado.
 function render() {
   const project = currentProject();
   $("project-list").innerHTML = state.projects.map(p => `
@@ -45,6 +51,7 @@ function render() {
     </div>`).join("") : `<p class="empty">Adicione uma demanda para organizar as tarefas.</p>`;
   renderDetails();
 }
+// Mostra os detalhes da tarefa selecionada e permite alterar seu status ou editar.
 function renderDetails() {
   const task = allTasks().find(t => t.id === state.selectedTaskId);
   if (!task) {
@@ -71,13 +78,16 @@ function renderDetails() {
   });
   $("edit-task-details").addEventListener("click", () => editTask(task.id));
 }
+// Utiliza caixas de diálogo simples para solicitar informações ao usuário.
 function ask(label, value="") { return prompt(label, value); }
+// Cria um projeto e o seleciona para exibição.
 function addProject() {
   const name = ask("Nome do novo projeto:");
   if (!name?.trim()) return;
   const p = {id:Date.now(), name:name.trim(), description:ask("Descrição do projeto:") || "", demands:[]};
   state.projects.push(p); state.projectId=p.id; state.selectedTaskId=null; state.selectedDemandId=null; render();
 }
+// Abre o formulário de edição do projeto, com ações de salvar ou excluir.
 function editProject() {
   const p = currentProject();
   if (!p) return;
@@ -124,6 +134,7 @@ function editProject() {
     render();
   });
 }
+// Adiciona uma demanda ao projeto atualmente selecionado.
 function addDemand() {
   if (!currentProject()) { toast("Crie um projeto primeiro."); return; }
   const name=ask("Nome da demanda:");
@@ -132,6 +143,7 @@ function addDemand() {
   p.demands.push({id,name:name.trim(),deadline:ask("Prazo (DD/MM/AAAA):")||"Não definido",responsible:ask("Responsável:")||"-",priority:ask("Prioridade (Alta, Média ou Baixa):","Média")||"Média",tasks:[]});
   state.selectedDemandId=id; state.selectedTaskId=null; render();
 }
+// Cria uma tarefa vinculada a uma demanda do projeto atual.
 function addTask() {
   if (!currentProject()) { toast("Crie um projeto primeiro."); return; }
   const p=currentProject();
@@ -145,6 +157,7 @@ function addTask() {
   demand.tasks.push({id,name:name.trim(),status:"Não iniciada",priority:"Média",deadline:ask("Prazo (DD/MM/AAAA):")||"Não definido",responsible:ask("Responsável:")||"-",description:ask("Descrição:")||""});
   state.selectedDemandId=demand.id; state.selectedTaskId=id; render();
 }
+// Permite alterar os dados de uma tarefa existente.
 function editTask(id) {
   const task=allTasks().find(t=>t.id===id); if (!task) return;
   const name=ask("Nome da tarefa:",task.name); if (name?.trim()) task.name=name.trim();
@@ -155,6 +168,7 @@ function editTask(id) {
   const description=ask("Descrição:",task.description); if(description!==null) task.description=description;
   render();
 }
+// Eventos dos botões e listas: conectam as ações do usuário às funções do sistema.
 $("new-project").addEventListener("click",addProject);
 $("edit-project").addEventListener("click",editProject);
 $("new-demand").addEventListener("click",addDemand);
