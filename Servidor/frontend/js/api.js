@@ -230,6 +230,45 @@ async function listarComentariosAPI() {
 }
 
 
+// Cadastra um projeto ("dados" é para ser um objeto)
+async function cadastrarProjetoAPI(dados) {
+    const resposta = await fetch(`${API_BASE_URL}/projetos`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(dados)
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Registra um usuário em um projeto
+async function registrarMembroProjetoAPI(idProjeto, idUsuario) {
+    const resposta = await fetch(`${API_BASE_URL}/projetos/${idProjeto}/membros`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({usuario: idUsuario})
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
+// Cadastra uma tarefa em uma demanda ("dados" é para ser um objeto {titulo, descCurta, tipo, prioridade, prazo})
+async function cadastrarTarefaAPI(idDemanda, dados) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${idDemanda}/tarefas`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(dados)
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
 // Trata a resposta de todas as requisições: devolve os dados ou lança um erro com a mensagem do servidor
 async function tratarRespostaAPI(resposta) {
     const dados = await resposta.json(); // Converte a resposta JSON em objeto

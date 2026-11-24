@@ -26,7 +26,7 @@ if (!segredo || segredo.length < 32) {
  
 // Caminho da pasta do frontend
 const pastaFrontend = path.resolve(__dirname, "../frontend");
- 
+
 // Libera os arquivos estáticos das pastas css e js do frontend
 for (const pasta of ["css", "js"]) {
   app.use(`/${pasta}`, express.static(path.join(pastaFrontend, pasta)));
@@ -143,7 +143,7 @@ app.use("/pages", (req: Request, res: Response, next: NextFunction) => {
 // Consultar "autenticacao.ts" para ver a lista de permissões
 // Proteção das rotas: exige login e a permissão se necessário
 app.use("/usuarios", exigirLogin, exigirPermissao(Permissao.VISUALIZAR_TUDO));
-app.use("/comentarios", exigirLogin, exigirPermissao(6)); // 6 = VER_TODOS_COMENTARIOS
+app.use("/comentarios", exigirLogin, exigirPermissao(Permissao.VER_TODOS_COMENTARIOS));
 app.use("/demandas", exigirLogin);
 app.use("/projetos", exigirLogin);
 app.use("/dashboard", exigirLogin);
@@ -691,7 +691,7 @@ app.get("/demandas/:id/descricao", async (req: Request, res: Response) => {
     }
 });
  
-// Salva a descrição (Markdown) da demanda, somente pelo responsável
+// Salva a descrição (Markdown) da demanda, somente pelo responsável ou por quem tem permissão de editar demandas
 app.put("/demandas/:id/descricao", async (req: Request, res: Response) => {
     const usuario = req.session.usuario;
     if (!usuario) return res.status(401).json({mensagem: "É necessário fazer login."});
@@ -709,19 +709,24 @@ app.put("/demandas/:id/descricao", async (req: Request, res: Response) => {
     let conn;
     try {
         conn = await getConn();
-        // O filtro por id_usuario garante que só o responsável consegue alterar
+        // Const para verificar permissões de edição do usuário
+        const editaQualquer = (await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_QUALQUER_DEMANDA)) ? 1 : 0;
+        const editaProjetos = (await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_DEMANDA_PROJETO)) ? 1 : 0;
         const resultado = await conn.execute<any>(
             `UPDATE demanda
                 SET desc_arquivo_demanda = :arquivo,
                     dt_atualizacao_demanda = SYSDATE
               WHERE cod_demanda = :id
-                AND id_usuario = :usuario`,
-            {arquivo, id, usuario: usuario.id},
+                AND (id_usuario = :usuario
+                     OR :editaQualquer = 1
+                     OR (:editaProjetos = 1
+                         AND cod_projeto IN (SELECT cod_projeto FROM participa WHERE id_usuario = :usuario)))`,
+            {arquivo, id, usuario: usuario.id, editaQualquer, editaProjetos},
             {autoCommit: true}
         );
         // Se nenhuma linha foi alterada, a demanda não existe ou não é do usuário
         if (!resultado.rowsAffected) {
-            return res.status(404).json({mensagem: "Demanda não encontrada ou não atribuída a você."});
+            return res.status(404).json({mensagem: "Demanda não encontrada ou sem permissão para editar."});
         }
         return res.status(200).json({descricaoHtml: await markdownParaHtml(arquivo)});
     } catch (erro) {
@@ -760,7 +765,7 @@ app.get("/demandas/:idDemanda/tarefas/:idTarefa/descricao", async (req: Request,
     }
 });
  
-// Salva a descrição (Markdown) de uma tarefa, somente pelo responsável da demanda
+// Salva a descrição (Markdown) de uma tarefa, pelo responsável da demanda ou por quem tem permissão de editar demandas do projeto
 app.put("/demandas/:idDemanda/tarefas/:idTarefa/descricao", async (req: Request, res: Response) => {
     const usuario = req.session.usuario;
     if (!usuario) return res.status(401).json({mensagem: "É necessário fazer login."});
@@ -777,14 +782,23 @@ app.put("/demandas/:idDemanda/tarefas/:idTarefa/descricao", async (req: Request,
     let conn;
     try {
         conn = await getConn();
-        // O filtro final garante que a demanda da tarefa pertence ao usuário logado
+
+        // Verifica a permissão de edição do grupo e do usuário
+        const editaQualquer = (await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_QUALQUER_DEMANDA)) ? 1 : 0;
+        const editaProjetos = (await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_DEMANDA_PROJETO)) ? 1 : 0;
+
         const resultado = await conn.execute<any>(
             `UPDATE tarefa
                 SET desc_arquivo_tarefa = :arquivo
               WHERE cod_tarefa = :idTarefa
                 AND cod_demanda = :idDemanda
-                AND cod_demanda IN (SELECT cod_demanda FROM demanda WHERE id_usuario = :usuario)`,
-            {arquivo, idTarefa, idDemanda, usuario: usuario.id},
+                AND cod_demanda IN (SELECT cod_demanda
+                                      FROM demanda
+                                     WHERE id_usuario = :usuario
+                                        OR :editaQualquer = 1
+                                        OR (:editaProjetos = 1
+                                            AND cod_projeto IN (SELECT cod_projeto FROM participa WHERE id_usuario = :usuario)))`,
+            {arquivo, idTarefa, idDemanda, usuario: usuario.id, editaQualquer, editaProjetos},
             {autoCommit: true}
         );
         if (!resultado.rowsAffected) {
@@ -857,7 +871,6 @@ app.get("/dashboard", async (req: Request, res: Response) => {
     }
 });
 
-
 // Lista os projetos que o usuário pode ver
 app.get("/projetos", async (req: Request, res: Response) => {
     const usuario = req.session.usuario;
@@ -886,7 +899,6 @@ app.get("/projetos", async (req: Request, res: Response) => {
     }
 });
 
-
 // Lista os usuários de um projeto
 app.get("/projetos/:id/membros", exigirPermissao(Permissao.ALTERAR_STATUS_PRIORIDADE_RESPONSAVEL), async (req: Request, res: Response) => {
     const id = Number(req.params.id);
@@ -909,7 +921,6 @@ app.get("/projetos/:id/membros", exigirPermissao(Permissao.ALTERAR_STATUS_PRIORI
         if (conn) await conn.close();
     }
 });
-
 
 // Cadastro de demandas
 app.post("/demandas", exigirPermissao(Permissao.CRIAR_DEMANDA), async (req: Request, res: Response) => {
@@ -974,7 +985,6 @@ app.post("/demandas", exigirPermissao(Permissao.CRIAR_DEMANDA), async (req: Requ
         if (conn) await conn.close();
     }
 });
-
 
 // Edição de demanda
 app.put("/demandas/:id", async (req: Request, res: Response) => {
@@ -1116,7 +1126,6 @@ app.put("/demandas/:id", async (req: Request, res: Response) => {
     }
 });
 
-
 // Lista o histórico de alterações das demandas
 app.get("/historico", async (req: Request, res: Response) => {
     const usuario = req.session.usuario;
@@ -1151,6 +1160,287 @@ app.get("/historico", async (req: Request, res: Response) => {
     } catch (erro) {
         console.error(erro);
         return res.status(500).json({mensagem: "Erro ao buscar histórico."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+// Cadastro de projetos (somente quem tem permissão de visualizar tudo (ADMIN))
+app.post("/projetos", exigirPermissao(Permissao.VISUALIZAR_TUDO), async (req: Request, res: Response) => {
+    const {nome, descricao} = req.body ?? {};
+
+    // Confere os dados enviados
+    if (typeof nome !== "string" || !nome.trim() || nome.length > 48) {
+        return res.status(400).json({mensagem: "O nome deve ter entre 1 e 48 caracteres."});
+    }
+    if (typeof descricao === "string" && descricao.length > 1200) {
+        return res.status(400).json({mensagem: "A descrição deve ter até 1200 caracteres."});
+    }
+
+    let conn;
+    try {
+        conn = await getConn();
+
+        await conn.execute<any>(
+            `INSERT INTO projeto (cod_projeto, nome_projeto, descricao_projeto)
+             VALUES ((SELECT NVL(MAX(cod_projeto), -1) + 1 FROM projeto), :nome, :descricao)`,
+            {nome: nome.trim(), descricao: descricao || null},
+            {autoCommit: true}
+        );
+
+        return res.status(201).json({mensagem: "Projeto cadastrado."});
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao cadastrar projeto."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+// Registra um usuário em um projeto (somente quem tem permissão de visualizar tudo (ADMIN))
+app.post("/projetos/:id/membros", exigirPermissao(Permissao.VISUALIZAR_TUDO), async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    const {usuario} = req.body ?? {};
+    if (typeof usuario !== "number") {
+        return res.status(400).json({mensagem: "Informe o usuário."});
+    }
+
+    let conn;
+    try {
+        conn = await getConn();
+
+        await conn.execute<any>(
+            `INSERT INTO participa (cod_projeto, id_usuario) VALUES (:projeto, :usuario)`,
+            {projeto: id, usuario},
+            {autoCommit: true}
+        );
+
+        return res.status(201).json({mensagem: "Usuário registrado no projeto."});
+    } catch (erro: any) {
+        // Verifica se a chave primária foi repetida ou se o projeto ou usuário não existe
+        if (erro.errorNum === 1) return res.status(409).json({mensagem: "O usuário já participa deste projeto."});
+        if (erro.errorNum === 2291) return res.status(404).json({mensagem: "Projeto ou usuário não foram encontrados."});
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao registrar usuário no projeto."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+// Cadastro de tarefas em uma demanda
+app.post("/demandas/:id/tarefas", async (req: Request, res: Response) => {
+    const usuario = req.session.usuario;
+    if (!usuario) return res.status(401).json({mensagem: "É necessário fazer login."});
+
+    const id = Number(req.params.id);
+    const {titulo, descCurta, tipo, prioridade, prazo} = req.body ?? {};
+
+    // Confere os dados enviados
+    if (typeof titulo !== "string" || !titulo.trim() || titulo.length > 32) {
+        return res.status(400).json({mensagem: "O título deve ter entre 1 e 32 caracteres."});
+    }
+    if (typeof descCurta === "string" && descCurta.length > 900) {
+        return res.status(400).json({mensagem: "A descrição curta deve ter até 900 caracteres."});
+    }
+    if (![1, 2, 3, 4].includes(tipo) || ![1, 2, 3, 4].includes(prioridade)) {
+        return res.status(400).json({mensagem: "Tipo ou prioridade inválidos."});
+    }
+    if (typeof prazo !== "string" || isNaN(Date.parse(prazo))) {
+        return res.status(400).json({mensagem: "Informe um prazo válido (AAAA-MM-DD)."});
+    }
+
+    let conn;
+    try {
+        conn = await getConn();
+
+        // Busca o projeto e o status da demanda
+        const rDemanda = await conn.execute<any>(
+            `SELECT cod_projeto AS "projeto", status_demanda AS "status"
+               FROM demanda
+              WHERE cod_demanda = :id`,
+            {id}
+        );
+        const demanda = rDemanda.rows?.[0];
+        if (!demanda) return res.status(404).json({mensagem: "Demanda não encontrada."});
+
+        // Quem pode editar demandas pode cadastrar tarefas na demanda
+        if (!(await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_QUALQUER_DEMANDA))) {
+            const editaProjetos = await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_DEMANDA_PROJETO);
+            const rParticipa = await conn.execute<any>(
+                `SELECT COUNT(*) AS "total" FROM participa WHERE cod_projeto = :projeto AND id_usuario = :usuario`,
+                {projeto: demanda.projeto, usuario: usuario.id}
+            );
+            if (!editaProjetos || rParticipa.rows?.[0].total === 0) {
+                return res.status(403).json({mensagem: "Você não tem permissão para editar esta demanda."});
+            }
+        }
+
+        // Demandas já concluída ou cancelada não devem receber tarefas
+        if (demanda.status === 4 || demanda.status === 5) {
+            return res.status(400).json({mensagem: "A demanda foi concluída ou cancelada e não pode ser editada."});
+        }
+
+        // A tarefa sempre começa como Aberta (status 1)
+        await conn.execute<any>(
+            `INSERT INTO tarefa (cod_tarefa, cod_demanda, titulo_tarefa, dt_criacao_tarefa, prazo_tarefa,
+                                 tipo_tarefa, status_tarefa, prioridade_tarefa, desc_curta_tarefa)
+             VALUES ((SELECT NVL(MAX(cod_tarefa), -1) + 1 FROM tarefa),
+                     :demanda, :titulo, SYSDATE, :prazo, :tipo, 1, :prioridade, :descCurta)`,
+            {
+                demanda: id,
+                titulo: titulo.trim(),
+                prazo: new Date(prazo + "T00:00:00"), // Para virar a data quando for meia-noite
+                tipo,
+                prioridade,
+                descCurta: descCurta || null
+            },
+            {autoCommit: true}
+        );
+
+        return res.status(201).json({mensagem: "Tarefa cadastrada."});
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao cadastrar tarefa."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+// Cadastro de projetos (Somente quem tem a permissão de visualizar tudo (ADMIN))
+app.post("/projetos", exigirPermissao(Permissao.VISUALIZAR_TUDO), async (req: Request, res: Response) => {
+    const {nome, descricao} = req.body ?? {};
+
+    // Conferir os dados enviados
+    if (typeof nome !== "string" || !nome.trim() || nome.length > 48) {
+        return res.status(400).json({mensagem: "O nome deve ter entre 1 e 48 caracteres."});
+    }
+    if (typeof descricao === "string" && descricao.length > 1200) {
+        return res.status(400).json({mensagem: "A descrição deve ter até 1200 caracteres."});
+    }
+
+    let conn;
+    try {
+        conn = await getConn();
+
+        await conn.execute<any>(
+            `INSERT INTO projeto (cod_projeto, nome_projeto, descricao_projeto)
+             VALUES ((SELECT NVL(MAX(cod_projeto), -1) + 1 FROM projeto), :nome, :descricao)`,
+            {nome: nome.trim(), descricao: descricao || null},
+            {autoCommit: true}
+        );
+
+        return res.status(201).json({mensagem: "Projeto cadastrado."});
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao cadastrar projeto."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+// Registra um usuário em um projeto (somente quem pode visualizar tudo)
+app.post("/projetos/:id/membros", exigirPermissao(Permissao.VISUALIZAR_TUDO), async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    const {usuario} = req.body ?? {};
+    if (typeof usuario !== "number") {
+        return res.status(400).json({mensagem: "Informe o usuário."});
+    }
+
+    let conn;
+    try {
+        conn = await getConn();
+        await conn.execute<any>(
+            `INSERT INTO participa (cod_projeto, id_usuario) VALUES (:projeto, :usuario)`,
+            {projeto: id, usuario},
+            {autoCommit: true}
+        );
+
+        return res.status(201).json({mensagem: "Usuário registrado no projeto."});
+    } catch (erro: any) {
+        // Verifica se a chave primária foi repetida ou se o projeto ou usuário não existe
+        if (erro.errorNum === 1) return res.status(409).json({mensagem: "O usuário já participa deste projeto."});
+        if (erro.errorNum === 2291) return res.status(404).json({mensagem: "Projeto ou usuário não encontrado."});
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao registrar usuário no projeto."});
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+// Cadastro de tarefas na demanda
+app.post("/demandas/:id/tarefas", async (req: Request, res: Response) => {
+    const usuario = req.session.usuario;
+    if (!usuario) return res.status(401).json({mensagem: "É necessário fazer login."});
+
+    const id = Number(req.params.id);
+    const {titulo, descCurta, tipo, prioridade, prazo} = req.body ?? {};
+
+    // Valida os dados enviados (na tabela TAREFA o prazo é obrigatório)
+    if (typeof titulo !== "string" || !titulo.trim() || titulo.length > 32) {
+        return res.status(400).json({mensagem: "O título deve ter entre 1 e 32 caracteres."});
+    }
+    if (typeof descCurta === "string" && descCurta.length > 900) {
+        return res.status(400).json({mensagem: "A descrição curta deve ter até 900 caracteres."});
+    }
+    if (![1, 2, 3, 4].includes(tipo) || ![1, 2, 3, 4].includes(prioridade)) {
+        return res.status(400).json({mensagem: "Tipo ou prioridade inválidos."});
+    }
+    if (typeof prazo !== "string" || isNaN(Date.parse(prazo))) {
+        return res.status(400).json({mensagem: "Informe um prazo válido (AAAA-MM-DD)."});
+    }
+
+    let conn;
+    try {
+        conn = await getConn();
+
+        // Busca o projeto e o status da demanda
+        const rDemanda = await conn.execute<any>(
+            `SELECT cod_projeto AS "projeto", status_demanda AS "status"
+               FROM demanda
+              WHERE cod_demanda = :id`,
+            {id}
+        );
+        const demanda = rDemanda.rows?.[0];
+        if (!demanda) return res.status(404).json({mensagem: "Demanda não encontrada."});
+
+        // Quem tem permissão para editar qualquer demanda ou as dos projetos em que participa
+        if (!(await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_QUALQUER_DEMANDA))) {
+            const editaProjetos = await usuarioTemPermissao(usuario.grupo, Permissao.EDITAR_DEMANDA_PROJETO);
+            const rParticipa = await conn.execute<any>(
+                `SELECT COUNT(*) AS "total" FROM participa WHERE cod_projeto = :projeto AND id_usuario = :usuario`,
+                {projeto: demanda.projeto, usuario: usuario.id}
+            );
+            if (!editaProjetos || rParticipa.rows?.[0].total === 0) {
+                return res.status(403).json({mensagem: "Você não tem permissão para editar esta demanda."});
+            }
+        }
+
+        // Demandas concluídas ou canceladas não podem mais ser editadas
+        if (demanda.status === 4 || demanda.status === 5) {
+            return res.status(400).json({mensagem: "Demandas concluídas ou canceladas não podem ser editadas."});
+        }
+
+        // A tarefa começa com status 1 (Aberta)
+        await conn.execute<any>(
+            `INSERT INTO tarefa (cod_tarefa, cod_demanda, titulo_tarefa, dt_criacao_tarefa, prazo_tarefa,
+                                 tipo_tarefa, status_tarefa, prioridade_tarefa, desc_curta_tarefa)
+             VALUES ((SELECT NVL(MAX(cod_tarefa), -1) + 1 FROM tarefa),
+                     :demanda, :titulo, SYSDATE, :prazo, :tipo, 1, :prioridade, :descCurta)`,
+            {
+                demanda: id,
+                titulo: titulo.trim(),
+                prazo: new Date(prazo + "T00:00:00"), // Para virar a data quando for meia-noite
+                tipo,
+                prioridade,
+                descCurta: descCurta || null
+            },
+            {autoCommit: true}
+        );
+
+        return res.status(201).json({mensagem: "Tarefa cadastrada."});
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({mensagem: "Erro ao cadastrar tarefa."});
     } finally {
         if (conn) await conn.close();
     }
