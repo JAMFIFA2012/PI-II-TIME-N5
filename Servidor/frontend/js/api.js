@@ -269,6 +269,19 @@ async function cadastrarTarefaAPI(idDemanda, dados) {
 }
 
 
+// Edita um projeto ("dados" é para ser um objeto {nome, descricao})
+async function editarProjetoAPI(idProjeto, dados) {
+    const resposta = await fetch(`${API_BASE_URL}/projetos/${idProjeto}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(dados)
+    });
+    return await tratarRespostaAPI(resposta);
+}
+
+
 // Trata a resposta de todas as requisições: devolve os dados ou lança um erro com a mensagem do servidor
 async function tratarRespostaAPI(resposta) {
     const dados = await resposta.json(); // Converte a resposta JSON em objeto
