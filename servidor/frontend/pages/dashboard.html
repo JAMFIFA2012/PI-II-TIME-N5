@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<!-- Autor: Bruno Fogaça dos Santos -->
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard — Gestão de Demandas</title>
+
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+
+    <!-- Cabeçalho do sistema -->
+    <header class="top">
+
+        <div class="brand">
+            <span class="logo">PI</span>
+
+            <div>
+                <strong>Gestão de Demandas</strong>
+                <small>Projeto Integrador II</small>
+            </div>
+        </div>
+
+        <!-- Informações do usuário -->
+        <div class="user">
+
+            <div class="avatar">U</div>
+
+            <div>
+                <strong id="user-name">Usuário</strong>
+                <small id="user-role">Perfil não definido</small>
+            </div>
+
+            <button id="profile-toggle" title="Sair do sistema">
+                ⌄
+            </button>
+
+        </div>
+
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main>
+
+        <!-- Apresentação e informações de acesso -->
+        <section class="welcome">
+
+            <div>
+                <p class="eyebrow">PAINEL PRINCIPAL</p>
+
+                <h1>
+                    Olá, <span id="welcome-name">Usuário</span>!
+                </h1>
+
+                <p>
+                    Consulte demandas e acompanhe o andamento do projeto.
+                </p>
+            </div>
+
+            <!-- Perfil de acesso -->
+            <div class="role-box">
+
+                <span class="role-icon">♙</span>
+
+                <div>
+                    <small>Seu acesso</small>
+                    <strong id="role-label">Administrador</strong>
+                    <p id="role-description">Visão administrativa</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Indicadores gerais -->
+        <section class="stats">
+
+            <article>
+                <span>Demandas cadastradas</span>
+                <strong id="total-demandas">—</strong>
+                <small>Visão geral</small>
+            </article>
+
+            <article>
+                <span>Em andamento</span>
+                <strong id="andamento">—</strong>
+                <small>Demandas em progresso</small>
+            </article>
+
+            <article>
+                <span>Concluídas</span>
+                <strong id="concluidas">—</strong>
+                <small>Demandas finalizadas</small>
+            </article>
+
+        </section>
+
+        <!-- Acessos rápidos -->
+        <section class="content">
+
+            <div class="section-head">
+
+                <div>
+                    <h2>Acesso rápido</h2>
+                    <p>Abra as telas do sistema.</p>
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <!-- Cadastro de demandas -->
+                <a class="action" href="demanda.html">
+
+                    <div class="action-icon">▦</div>
+
+                    <div>
+                        <strong>Cadastro de demandas</strong>
+                        <p>Gerencie projetos, demandas e tarefas.</p>
+                    </div>
+
+                    <span>→</span>
+
+                </a>
+
+                <!-- Listagem de demandas -->
+                <a class="action" href="listagem_demandas.html">
+
+                    <div class="action-icon">☷</div>
+
+                    <div>
+                        <strong>Listagem de demandas</strong>
+                        <p>Visualize, filtre e consulte detalhes das demandas.</p>
+                    </div>
+
+                    <span>→</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- Resumo das demandas -->
+        <section class="content">
+
+            <div class="section-head">
+
+                <div>
+                    <h2>Resumo das demandas</h2>
+                    <p>
+                        Informações carregadas do servidor quando disponível.
+                    </p>
+                </div>
+
+                <button id="refresh" class="secondary">
+                    ↻ Atualizar
+                </button>
+
+            </div>
+
+            <!-- Lista preenchida pelo JavaScript -->
+            <div id="summary-list" class="summary-list">
+
+                <p class="muted">
+                    Tentando carregar informações...
+                </p>
+
+            </div>
+
+            <p id="notice" class="notice"></p>
+
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer>
+        Projeto Integrador II · Novatos 5
+    </footer>
+
+    <!-- Scripts do sistema -->
+    <script src="../js/api.js"></script>
+    <script src="../js/api_login.js"></script>
+    <script src="../js/sessao.js"></script>
+    <script src="../js/dashboard.js"></script>
+
+</body>
+
+</html>

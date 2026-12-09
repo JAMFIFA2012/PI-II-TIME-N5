@@ -1,0 +1,857 @@
+/* Autor: Bruno Fogaça dos Santos */
+/* =========================================================
+   1. CONFIGURAÇÕES GERAIS
+   ========================================================= */
+
+/* Define o cálculo das dimensões dos elementos */
+* {
+    box-sizing: border-box;
+}
+
+/* Variáveis globais de cores do sistema */
+:root {
+    --ink: #152b4b;
+    --muted: #5c7190;
+    --line: #d8e7f2;
+    --panel: rgba(255,255,255,.91);
+    --blue: #dceaf5;
+    --bg: #eaf3f9;
+}
+
+/* Configurações principais da página */
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #edf5fa, #dce9f3);
+    padding: 9px 10px 18px;
+}
+
+/* Padroniza a fonte dos campos e botões */
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+/* Configura o comportamento dos botões */
+button {
+    cursor: pointer;
+    color: inherit;
+}
+
+
+/* =========================================================
+   2. CABEÇALHO
+   ========================================================= */
+
+/* Barra superior da aplicação */
+.topbar {
+    height: 50px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border-radius: 5px;
+    background: #c9dce9;
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+
+/* =========================================================
+   3. ESTRUTURA PRINCIPAL
+   ========================================================= */
+
+/* Organiza a barra lateral e a área de trabalho */
+.app-layout {
+    display: grid;
+    grid-template-columns: 273px minmax(0, 1fr);
+    gap: 17px;
+    min-height: calc(100vh - 90px);
+}
+
+/* Estilo padrão dos painéis */
+.panel {
+    background: var(--panel);
+    border: 7px solid rgba(190, 211, 226, .8);
+    border-radius: 29px;
+}
+
+/* Área principal de trabalho */
+.workspace {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Títulos e parágrafos sem margem superior */
+h1,
+h2,
+p {
+    margin-top: 0;
+}
+
+
+/* =========================================================
+   4. BARRA LATERAL E LISTA DE PROJETOS
+   ========================================================= */
+
+/* Aparência da barra lateral */
+.sidebar {
+    background: linear-gradient(160deg, #c8dbe8, #d5e3ed);
+    padding: 12px 9px;
+}
+
+/* Título da barra lateral */
+.sidebar h2 {
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 11px;
+}
+
+/* Organização dos projetos em lista */
+.project-list {
+    display: grid;
+    gap: 9px;
+}
+
+/* Botões de projetos e criação de projetos */
+.project-item,
+.project-create {
+    border: 0;
+    background: rgba(255,255,255,.9);
+    border-radius: 24px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+}
+
+/* Destaque visual do projeto selecionado */
+.project-item.active {
+    outline: 2px solid #b8d2e5;
+}
+
+/* Evita que nomes muito grandes ultrapassem o botão */
+.project-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Botão para cadastrar um novo projeto */
+.project-create {
+    margin-top: 10px;
+    width: 100%;
+}
+
+
+/* =========================================================
+   5. CABEÇALHO DO PROJETO
+   ========================================================= */
+
+/* Organização das informações do projeto */
+.project-header {
+    min-height: 73px;
+    padding: 10px 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Título do projeto */
+.project-header h1 {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+/* Descrição do projeto */
+.project-header p {
+    color: var(--muted);
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   6. ORGANIZAÇÃO DAS COLUNAS
+   ========================================================= */
+
+/* Distribui as colunas de demandas, tarefas e detalhes */
+.columns {
+    display: grid;
+    grid-template-columns: 1fr 1.32fr 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+}
+
+/* Espaçamento interno das colunas */
+.column,
+.details {
+    padding: 12px 12px 14px;
+    min-width: 0;
+}
+
+
+/* =========================================================
+   7. TÍTULOS DAS SEÇÕES E BOTÕES DE ÍCONE
+   ========================================================= */
+
+/* Alinhamento dos títulos e ações das seções */
+.section-heading,
+.details-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3px 10px;
+}
+
+/* Estilo dos títulos */
+.section-heading h2,
+.details-heading h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Botões que utilizam ícones */
+.icon-button {
+    border: 0;
+    background: transparent;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1;
+    padding: 4px;
+    border-radius: 8px;
+}
+
+/* Efeito visual ao passar o mouse */
+.icon-button:hover {
+    background: #e8f1f8;
+}
+
+
+/* =========================================================
+   8. CARDS DE DEMANDAS E TAREFAS
+   ========================================================= */
+
+/* Lista vertical de cards */
+.cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+/* Estrutura padrão dos cards */
+.demand-card,
+.demand-group,
+.task-card {
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+/* Card individual de demanda */
+.demand-card {
+    padding: 16px 13px;
+    background: linear-gradient(130deg, #f8fbfd, #f2f8fc);
+    cursor: pointer;
+}
+
+/* Destaque dos cards selecionados */
+.demand-card.selected,
+.task-card.selected {
+    outline: 2px solid #b4d2e8;
+}
+
+/* Título dos cards */
+.card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 17px;
+}
+
+/* Informações complementares dos cards */
+.meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 9px 8px 0;
+    color: var(--muted);
+    font-size: 14px;
+    flex-wrap: wrap;
+}
+
+/* Texto em destaque dentro das informações */
+.meta strong {
+    font-weight: 500;
+    color: var(--muted);
+}
+
+
+/* =========================================================
+   9. ETIQUETAS DE STATUS E PRIORIDADE
+   ========================================================= */
+
+/* Aparência geral das etiquetas */
+.pill {
+    border-radius: 20px;
+    padding: 6px 12px;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Status das demandas */
+.status-concluida {
+    color: #25886d;
+    background: #d3f2e7;
+}
+
+.status-em-andamento {
+    color: #1477d4;
+    background: #d7eaff;
+}
+
+.status-pendente {
+    color: #bd790f;
+    background: #fff0c9;
+}
+
+.status-não-iniciada {
+    color: #5c7190;
+    background: #e0e9f1;
+}
+
+/* Prioridades das demandas */
+.priority-alta {
+    color: #c52e35;
+    background: #ffe0e0;
+}
+
+.priority-média {
+    color: #a86609;
+    background: #ffedc5;
+}
+
+.priority-baixa {
+    color: #27805f;
+    background: #d8f3e5;
+}
+
+
+/* =========================================================
+   10. AGRUPAMENTO DE DEMANDAS E CARDS DE TAREFAS
+   ========================================================= */
+
+/* Agrupamento visual de tarefas relacionadas */
+.demand-group {
+    background: #eef6fb;
+    padding: 9px 7px 6px;
+}
+
+/* Título do grupo */
+.group-title {
+    padding: 0 8px 8px;
+    font-weight: 600;
+}
+
+/* Card individual de tarefa */
+.task-card {
+    padding: 12px 11px;
+    background: rgba(255,255,255,.85);
+    cursor: pointer;
+    margin-bottom: 5px;
+}
+
+/* Remove o espaço inferior do último card */
+.task-card:last-child {
+    margin-bottom: 0;
+}
+
+/* Título dentro do card de tarefa */
+.task-card .card-title {
+    margin: 0 0 9px;
+    font-size: 15px;
+}
+
+/* Organização da parte superior da tarefa */
+.task-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+}
+
+/* Informações complementares das tarefas */
+.task-card .meta {
+    margin: 8px 7px 0;
+}
+
+/* Alinhamento das informações em uma linha */
+.task-card .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* Ajuste dos botões de ícone nas tarefas */
+.task-card .icon-button {
+    font-size: 17px;
+}
+
+
+/* =========================================================
+   11. PAINEL DE DETALHES
+   ========================================================= */
+
+/* Espaçamento interno da área de detalhes */
+.details {
+    padding: 17px 15px;
+}
+
+/* Cabeçalho do painel de detalhes */
+.details-heading {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+}
+
+/* Título do painel */
+.details-heading h2 {
+    font-size: 20px;
+}
+
+/* Organização das informações detalhadas */
+.detail-row {
+    display: grid;
+    grid-template-columns: minmax(100px, .8fr) 1fr;
+    align-items: center;
+    gap: 8px;
+    margin: 22px 4px;
+    color: var(--muted);
+}
+
+/* Valores apresentados nos detalhes */
+.detail-row .value {
+    color: var(--muted);
+}
+
+/* Área de descrição da demanda ou tarefa */
+.description {
+    border-top: 1px solid var(--line);
+    margin-top: 70px;
+    padding-top: 20px;
+}
+
+/* Título da descrição */
+.description h3 {
+    font-size: 16px;
+    margin: 0 0 16px;
+}
+
+/* Texto da descrição */
+.description p {
+    color: var(--muted);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   12. MENSAGENS E ESTADOS VAZIOS
+   ========================================================= */
+
+/* Mensagem apresentada quando não existem itens */
+.empty {
+    color: var(--muted);
+    padding: 18px 8px;
+    font-size: 14px;
+}
+
+/* Notificação temporária do sistema */
+.toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 16px;
+    background: #183453;
+    color: white;
+    border-radius: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+}
+
+/* Torna a notificação visível */
+.toast.show {
+    opacity: 1;
+}
+
+
+/* =========================================================
+   13. RESPONSIVIDADE — TELAS MÉDIAS
+   ========================================================= */
+
+@media (max-width: 1120px) {
+
+    /* Reduz a largura da barra lateral */
+    .app-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    /* Reorganiza as colunas */
+    .columns {
+        grid-template-columns: 1fr 1.2fr;
+    }
+
+    /* Faz o painel de detalhes ocupar toda a largura */
+    .details {
+        grid-column: 1 / -1;
+    }
+
+    /* Reduz o espaçamento da descrição */
+    .description {
+        margin-top: 25px;
+    }
+}
+
+
+/* =========================================================
+   14. RESPONSIVIDADE — DISPOSITIVOS MÓVEIS
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    /* Ajusta o espaçamento externo */
+    body {
+        padding: 8px;
+    }
+
+    /* Coloca a estrutura principal em uma coluna */
+    .app-layout {
+        grid-template-columns: 1fr;
+    }
+
+    /* Ajusta os cantos da barra lateral */
+    .sidebar {
+        border-radius: 20px;
+    }
+
+    /* Organiza os projetos em uma grade adaptável */
+    .project-list {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    }
+
+    /* Empilha as colunas verticalmente */
+    .columns {
+        grid-template-columns: 1fr;
+    }
+
+    /* Remove a configuração de ocupação de colunas */
+    .details {
+        grid-column: auto;
+    }
+
+    /* Ajusta o cabeçalho do projeto */
+    .project-header {
+        border-radius: 20px;
+    }
+}
+
+
+/* =========================================================
+   15. TÍTULO E MENU DAS DEMANDAS
+   ========================================================= */
+
+/* Organiza o título e as ações do card */
+.demand-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* Ajusta o espaço inferior do título */
+.demand-title-row .card-title {
+    margin-bottom: 12px;
+}
+
+/* Ajusta o menu da demanda */
+.demand-menu {
+    font-size: 17px;
+    margin-top: -5px;
+}
+
+
+/* =========================================================
+   16. SELETOR DE STATUS
+   ========================================================= */
+
+/* Campo para alteração do status */
+.status-select {
+    width: 100%;
+    max-width: 190px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 8px 10px;
+    background: #f7fbfe;
+    color: var(--ink);
+    cursor: pointer;
+    outline-color: #8db9da;
+}
+
+/* Destaque quando o campo recebe foco */
+.status-select:focus {
+    border-color: #8db9da;
+    box-shadow: 0 0 0 2px #dcecf7;
+}
+
+
+/* =========================================================
+   17. JANELA DE EDIÇÃO DE PROJETO
+   ========================================================= */
+
+/* Fundo escurecido atrás da janela */
+.edit-project-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(16,24,40,.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+/* Estrutura da janela de edição */
+.edit-project-dialog {
+    background: #fff;
+    color: #222;
+    border-radius: 16px;
+    padding: 24px;
+    width: min(100%, 470px);
+    box-shadow: 0 18px 60px rgba(0,0,0,.2);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+/* Título da janela */
+.edit-project-dialog h2 {
+    margin: 0 0 10px;
+}
+
+/* Rótulos dos campos */
+.edit-project-dialog label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* Campos de texto da janela */
+.edit-project-dialog input,
+.edit-project-dialog textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
+/* Campo de seleção da janela */
+.edit-project-dialog select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+}
+
+
+/* =========================================================
+   18. BOTÕES DA JANELA DE EDIÇÃO
+   ========================================================= */
+
+/* Organização dos botões de ação */
+.edit-project-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+/* Estilo padrão dos botões */
+.edit-project-actions button {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font: inherit;
+}
+
+/* Botão de exclusão */
+.delete-project-action {
+    background: #fee2e2;
+    color: #b91c1c;
+    margin-right: auto;
+}
+
+/* Botão de cancelamento */
+.cancel-project-action {
+    background: #e5e7eb;
+}
+
+/* Botão de salvamento */
+.save-project-action {
+    background: #2563eb;
+    color: #fff;
+}
+
+/* Indica que o botão está desabilitado */
+.save-project-action:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+
+/* =========================================================
+   19. INTEGRAÇÃO COM O SERVIDOR
+   ========================================================= */
+
+/*
+   Classes adicionais utilizadas na integração com o servidor.
+   Os nomes sem acento são compatíveis com a função slug()
+   utilizada no JavaScript.
+*/
+
+/* Status sem acentuação */
+.status-nao-iniciada,
+.status-aberta {
+    color: #5c7190;
+    background: #e0e9f1;
+}
+
+.status-em-revisao {
+    color: #6b3fb5;
+    background: #ebe0fa;
+}
+
+.status-cancelada {
+    color: #8a8f98;
+    background: #eceef1;
+}
+
+/* Prioridades sem acentuação */
+.priority-media {
+    color: #a86609;
+    background: #ffedc5;
+}
+
+.priority-critica {
+    color: #fff;
+    background: #c52e35;
+}
+
+
+/* =========================================================
+   20. LINK DE DETALHES DA DEMANDA
+   ========================================================= */
+
+/* Link para consultar os detalhes */
+.demand-details-link {
+    color: #1477d4;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Efeito ao passar o mouse sobre o link */
+.demand-details-link:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   21. MENSAGENS DE ERRO E AÇÕES DESABILITADAS
+   ========================================================= */
+
+/* Mensagem de erro nos formulários */
+.dialog-erro {
+    color: #b91c1c;
+    font-size: 14px;
+    margin: 0;
+    min-height: 0;
+}
+
+
+/* =========================================================
+   22. EXCLUSÃO DE TAREFAS
+   ========================================================= */
+
+/* Botão de exclusão de tarefa */
+.danger-task-action {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* Efeito ao passar o mouse sobre o botão */
+.danger-task-action:hover:not(:disabled) {
+    background: #fecaca;
+}
+
+
+/* =========================================================
+   23. CONTROLE DE BOTÕES DESABILITADOS
+   ========================================================= */
+
+/* Aparência dos elementos quando estão indisponíveis */
+.danger-task-action:disabled,
+.project-create:disabled,
+.status-select:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   24. AÇÕES ADMINISTRATIVAS DO PROJETO
+   ========================================================= */
+
+/* Organização dos botões administrativos */
+.project-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Botão administrativo de exclusão do projeto */
+.delete-project-button {
+    color: #b42318;
+    border: 1px solid #f3b4b0;
+    background: #fff1f0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* Aparência do botão quando desabilitado */
+.delete-project-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}

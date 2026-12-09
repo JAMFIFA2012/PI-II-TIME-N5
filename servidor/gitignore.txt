@@ -1,0 +1,6 @@
+# Autor: Alisson Gabriel Sanita
+
+# Pastas e arquivos que não são enviadas ao github
+node_modules/
+lib/
+.env

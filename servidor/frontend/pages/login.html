@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<!-- Autor: Sergio Bitdinger -->
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - HGP</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #EAF2FA;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+        }
+
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            color: #174B78;
+            font-size: 38px;
+            font-weight: bold;
+        }
+
+        header p {
+            color: #52677A;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+
+        main {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 480px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        main h2 {
+            color: #174B78;
+            text-align: center;
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        main > p {
+            color: #52677A;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* FORMULÁRIO */
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        form div {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            color: #34495E;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #D5DFE9;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #174B78;
+            box-shadow: 0 0 4px rgba(23, 75, 120, 0.2);
+        }
+
+        input::placeholder {
+            color: #9AA8B5;
+        }
+
+
+        .mensagem {
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            padding: 12px;
+            border-radius: 7px;
+            display: none;
+        }
+
+        .erro {
+            color: #D93025;
+            background: #FCE8E8;
+        }
+
+        .sucesso {
+            color: #188038;
+            background: #E5F5E9;
+        }
+
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            background: #174B78;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #10395D;
+        }
+
+
+        .cadastro {
+            text-align: center;
+            margin-top: 22px;
+            color: #52677A;
+            font-size: 14px;
+        }
+
+        .cadastro a {
+            color: #174B78;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .cadastro a:hover {
+            text-decoration: underline;
+        }
+
+
+        footer {
+            margin-top: 25px;
+            color: #52677A;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 500px) {
+
+            main {
+                padding: 25px 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- CABEÇALHO HGP -->
+
+    <header>
+
+        <h1>HGP</h1>
+
+        <p>Hospital Geral do Projeto</p>
+
+    </header>
+
+
+    <!-- ÁREA DE LOGIN -->
+
+    <main>
+
+        <h2>Bem-vindo de volta!</h2>
+
+        <p>Entre com seus dados para acessar sua conta</p>
+
+
+        <!-- FORMULÁRIO -->
+
+        <form id="formLogin">
+
+            <!-- CAMPO EMAIL -->
+
+            <div>
+
+                <label for="email">E-mail</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Digite seu e-mail"
+                    required
+                >
+
+            </div>
+
+
+            <!-- CAMPO SENHA -->
+
+            <div>
+
+                <label for="senha">Senha</label>
+
+                <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    placeholder="Digite sua senha"
+                    required
+                >
+
+            </div>
+
+
+            <!-- MENSAGEM DE RESULTADO -->
+
+            <div id="mensagem" class="mensagem"></div>
+
+
+            <!-- BOTÃO -->
+
+            <button type="submit">
+
+                Entrar
+
+            </button>
+
+        </form>
+
+
+        <!-- LINK PARA CADASTRO -->
+
+        <div class="cadastro">
+
+            Ainda não possui uma conta?
+
+            <a href="cadastro.html">Criar cadastro</a>
+
+        </div>
+
+    </main>
+
+
+
+    <footer>
+
+        &copy; 2026 HGP - Todos os direitos reservados.
+
+    </footer>
+
+
+    <script src="../js/api.js"></script>
+    <script src="../js/api_login.js"></script>
+    <script src="../js/login.js"></script>
+
+</body>
+
+</html>

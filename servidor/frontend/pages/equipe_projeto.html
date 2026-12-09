@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- Autor: Davi Ribeiro de Jesus -->
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipe do projeto - HGP</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+        body { background: #EAF2FA; min-height: 100vh; padding: 30px 15px; color: #34495E; }
+        main { max-width: 760px; margin: 0 auto; background: #FFF; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,.08); }
+        h1 { color: #174B78; font-size: 26px; margin-bottom: 6px; }
+        .sub { color: #52677A; font-size: 14px; margin-bottom: 20px; }
+        a.voltar { display: inline-block; margin-bottom: 15px; color: #174B78; font-weight: bold; text-decoration: none; font-size: 14px; }
+        label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
+        select, input { width: 100%; padding: 11px; border: 1px solid #D5DFE9; border-radius: 7px; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #E3EAF1; }
+        th { color: #174B78; }
+        td input { padding: 8px; }
+        button { padding: 9px 14px; background: #174B78; color: #FFF; border: none; border-radius: 7px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #10395D; }
+        button:disabled { opacity: .6; cursor: default; }
+        .adicionar { margin-top: 24px; padding-top: 6px; border-top: 2px solid #E3EAF1; }
+        .linha-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+        .linha-add label { margin-top: 10px; }
+        #mensagem { margin-top: 16px; font-size: 14px; font-weight: bold; min-height: 18px; }
+        .erro { color: #D93025; }
+        .sucesso { color: #188038; }
+        .vazio { color: #52677A; padding: 14px 0; }
+        @media (max-width: 600px) { .linha-add { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+<main>
+    <a class="voltar" href="menu.html">&larr; Voltar ao menu</a>
+    <h1>Equipe do projeto</h1>
+    <p class="sub">Veja as pessoas de cada projeto e o cargo que cada uma ocupa nele.</p>
+
+    <label for="projeto">Projeto</label>
+    <select id="projeto"></select>
+
+    <div id="mensagem" role="status"></div>
+
+    <table id="tabelaEquipe" hidden>
+        <thead><tr><th>Nome</th><th>Cargo no projeto</th><th></th></tr></thead>
+        <tbody id="corpoEquipe"></tbody>
+    </table>
+    <p class="vazio" id="vazio" hidden>Nenhuma pessoa neste projeto ainda.</p>
+
+    <!-- Só aparece para quem pode alterar a equipe (administrador / líder) -->
+    <section class="adicionar" id="secaoAdicionar" hidden>
+        <h2 style="font-size:18px;color:#174B78;margin-top:14px;">Adicionar pessoa ao projeto</h2>
+        <div class="linha-add">
+            <div><label for="novoUsuario">Usuário</label><select id="novoUsuario"></select></div>
+            <div><label for="novoCargo">Cargo</label><input id="novoCargo" list="sugestoesCargo" maxlength="60" placeholder="Ex.: Desenvolvedor"></div>
+            <button id="botaoAdicionar" type="button">Adicionar</button>
+        </div>
+        <datalist id="sugestoesCargo">
+            <option value="Gerente de Projetos"><option value="Desenvolvedor"><option value="Designer">
+            <option value="Analista"><option value="Colaborador">
+        </datalist>
+    </section>
+</main>
+
+<script src="../js/api.js"></script>
+<script src="../js/api_login.js"></script>
+<script src="../js/sessao.js"></script>
+<script src="../js/equipe_projeto.js"></script>
+</body>
+</html>

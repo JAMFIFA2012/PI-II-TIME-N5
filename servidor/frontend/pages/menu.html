@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<!-- Autor: Kaique Marques Soares -->
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workplace - Projetos</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f7fc;
+            color: #111;
+        }
+
+        /* MENU LATERAL ESQUERDO */
+        .menu {
+            width: 209px;
+            min-width: 209px;
+            height: 100vh;
+            background: #fff;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            color: #24558c;
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            white-space: nowrap;
+        }
+
+        .menu a {
+            display: block;
+            padding: 13px 8px;
+            margin-bottom: 5px;
+            color: #536b89;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .menu a:hover {
+            background: #f1f4f8;
+            color: #24558c;
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        .conteudo {
+            flex: 1;
+            padding: 5px 28px;
+            min-width: 0;
+        }
+
+        /* PESQUISA */
+        .pesquisa {
+            width: 393px;
+            max-width: 100%;
+            height: 39px;
+            padding: 10px 13px;
+            border: 1px solid #d7dce2;
+            border-radius: 6px;
+            background: white;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .pesquisa:focus {
+            border-color: #aab8c8;
+        }
+
+        /* TÍTULO */
+        .titulo {
+            margin-top: 17px;
+        }
+
+        .titulo h1 {
+            font-size: 29px;
+            margin-bottom: 1px;
+        }
+
+        .titulo p {
+            font-size: 14px;
+        }
+
+        /* CARDS DOS PROJETOS */
+        .projetos {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .card {
+            min-height: 157px;
+            background: #fff;
+            border-radius: 10px;
+            padding: 22px 19px;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h3 {
+            font-size: 17px;
+            margin-bottom: 16px;
+            color: #111;
+        }
+
+        .card p {
+            font-size: 14px;
+            line-height: 18px;
+            color: #718096;
+            margin-bottom: 12px;
+        }
+
+        .card b {
+            font-size: 14px;
+            color: #3979d8;
+        }
+
+        /* BARRA PRETA DO LADO DIREITO */
+        .barra-direita {
+            width: 43px;
+            min-width: 43px;
+            height: 100vh;
+            background: #202020;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px 0;
+            gap: 25px;
+        }
+
+        .icone {
+            width: 100%;
+            text-align: center;
+            font-size: 19px;
+            cursor: pointer;
+            color: #eeeeee;
+            position: relative;
+        }
+
+        .icone:hover {
+            color: #75aaff;
+        }
+
+        .separador {
+            width: 22px;
+            height: 2px;
+            background: #555;
+            margin: 2px 0;
+        }
+
+        .espaco {
+            flex: 1;
+        }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 1100px) {
+            .projetos {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            body {
+                flex-direction: column;
+            }
+
+            .menu {
+                width: 100%;
+                min-width: 0;
+                height: auto;
+            }
+
+            .conteudo {
+                padding: 20px;
+            }
+
+            .projetos {
+                grid-template-columns: 1fr;
+                margin-top: 15px;
+            }
+
+            .barra-direita {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MENU ESQUERDO -->
+    <aside class="menu">
+
+        <div class="logo">▦ Workplace</div>
+
+        <a href="cargos.html">Administrar Cargos</a>
+        <a href="equipe_projeto.html">Equipe do projeto</a>
+        <a href="demanda.html">Criar demanda</a>
+        <a href="listagem_demandas.html">Listagem de demandas</a>
+
+    </aside>
+
+    <!-- CONTEÚDO -->
+    <main class="conteudo">
+
+        <input
+            type="text"
+            class="pesquisa"
+            id="buscar"
+            placeholder="🔍 Buscar projetos..."
+        >
+
+        <div class="titulo">
+            <h1>Projetos</h1>
+            <p>Gerencie todos os projetos da sua equipe em um só lugar.</p>
+        </div>
+
+        <section class="projetos" id="listaProjetos">
+
+            <div class="card">
+                <h3>Sistema de controle interno</h3>
+                <p>Desenvolvimento do sistema de controle interno da empresa.</p>
+                <b>60%</b>
+            </div>
+
+            <div class="card">
+                <h3>Aplicativo Mobile</h3>
+                <p>Desenvolvimento do aplicativo mobile.</p>
+                <b>0%</b>
+            </div>
+
+            <div class="card">
+                <h3>Website Institucional</h3>
+                <p>Criação do novo site institucional da empresa.</p>
+                <b>45%</b>
+            </div>
+
+            <div class="card">
+                <h3>Marketing</h3>
+                <p>Desenvolvimento da campanha de marketing.</p>
+                <b>0%</b>
+            </div>
+
+            <div class="card">
+                <h3>Dashboard</h3>
+                <p>Dashboard para análise de dados e relatórios.</p>
+                <b>70%</b>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- BARRA DE ÍCONES DIREITA -->
+    <aside class="barra-direita">
+
+        <div class="icone" title="Pesquisar">⌕</div>
+        <div class="icone" title="Mensagens">💬</div>
+        <div class="icone" title="Documentos">▤</div>
+        <div class="icone" title="Editar">▱</div>
+        <div class="icone" title="Equipe">♧</div>
+        <div class="icone" title="Ferramentas">⚒</div>
+
+        <div class="separador"></div>
+
+        <div class="espaco"></div>
+
+        <div class="separador"></div>
+
+        <div class="icone" title="Configurações">☷</div>
+        <div class="icone" title="Ajuda">ⓘ</div>
+
+    </aside>
+
+    <!-- JAVASCRIPT DO WORKPLACE -->
+    <script src="../js/api.js"></script>
+    <script src="../js/api_login.js"></script>
+    <script src="../js/sessao.js"></script>
+    <script src="../js/menu.js"></script>
+
+</body>
+</html>

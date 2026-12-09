@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<!-- Autor: Davi Ribeiro de Jesus -->
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Cargos - Workplace</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f7fc;
+        }
+
+        /* MENU */
+        .menu {
+            width: 209px;
+            min-width: 209px;
+            min-height: 100vh;
+            background: white;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            color: #24558c;
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 13px 8px;
+            margin-bottom: 5px;
+            color: #536b89;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 6px;
+        }
+
+        .menu a:hover,
+        .menu a.ativo {
+            background: #f1f4f8;
+            color: #24558c;
+        }
+
+        /* CONTEÚDO */
+        .conteudo {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .voltar {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #536b89;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        h1 {
+            font-size: 29px;
+            color: #202936;
+            margin-bottom: 8px;
+        }
+
+        .subtitulo {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        /* CABEÇALHO */
+        .cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .cabecalho h2 {
+            font-size: 20px;
+            color: #343a40;
+        }
+
+        .botao-adicionar {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #343a40;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .botao-adicionar:hover {
+            background: #505967;
+        }
+
+        /* PESQUISA */
+        .pesquisa {
+            width: 350px;
+            max-width: 100%;
+            padding: 12px;
+            border: 1px solid #dce1e7;
+            border-radius: 7px;
+            margin-bottom: 22px;
+            outline: none;
+        }
+
+        .pesquisa:focus {
+            border-color: #9ba9b8;
+        }
+
+        /* FORMULÁRIO */
+        .formulario {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 11px;
+            max-width: 650px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .formulario h2 {
+            margin-bottom: 20px;
+            color: #343a40;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #343a40;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce1e7;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #9ba9b8;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .botoes-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .salvar, .cancelar {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .salvar {
+            background: #343a40;
+            color: white;
+        }
+
+        .salvar:hover {
+            background: #505967;
+        }
+
+        .cancelar {
+            background: #edf0f3;
+            color: #505967;
+        }
+
+        /* CARTÕES */
+        .lista-cargos {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .cargo {
+            background: white;
+            padding: 23px;
+            border-radius: 11px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            transition: 0.2s;
+        }
+
+        .cargo:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+        }
+
+        .cargo h3 {
+            color: #343a40;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .cargo p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .categoria {
+            display: inline-block;
+            margin-bottom: 17px;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background: #f1f3f5;
+            color: #505967;
+            font-size: 12px;
+        }
+
+        .acoes {
+            display: flex;
+            gap: 10px;
+        }
+
+        .editar, .excluir {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .editar {
+            background: #edf0f3;
+            color: #343a40;
+        }
+
+        .editar:hover {
+            background: #dfe3e8;
+        }
+
+        .excluir {
+            background: #f5eeee;
+            color: #a34d4d;
+        }
+
+        .excluir:hover {
+            background: #eadada;
+        }
+
+        .vazio {
+            background: white;
+            color: #718096;
+            padding: 25px;
+            border-radius: 10px;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                flex-direction: column;
+            }
+
+            .menu {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .conteudo {
+                padding: 20px;
+            }
+
+            .lista-cargos {
+                grid-template-columns: 1fr;
+            }
+
+            .cabecalho {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MENU LATERAL -->
+    <aside class="menu">
+        <div class="logo">▦ Workplace</div>
+
+        <a href="cargos.html" class="ativo">Administrar Cargos</a>
+        <a href="demanda.html">Criar demanda</a>
+    </aside>
+
+    <!-- CONTEÚDO -->
+    <main class="conteudo">
+
+        <a href="menu.html" class="voltar">← Voltar para projetos</a>
+
+        <h1>Administrar Cargos</h1>
+
+        <p class="subtitulo">
+            Gerencie os cargos e as funções dos integrantes da sua equipe.
+        </p>
+
+        <div class="cabecalho">
+            <h2>Cargos cadastrados</h2>
+
+            <button class="botao-adicionar" onclick="novoCargo()">
+                + Adicionar cargo
+            </button>
+        </div>
+
+        <!-- PESQUISA -->
+        <input
+            type="text"
+            class="pesquisa"
+            id="pesquisa"
+            placeholder="🔍 Buscar cargo..."
+        >
+
+        <!-- FORMULÁRIO -->
+        <form class="formulario" id="formCargo">
+
+            <h2 id="tituloFormulario">Novo cargo</h2>
+
+            <div class="campo">
+                <label for="nomeCargo">Nome do cargo</label>
+                <input
+                    type="text"
+                    id="nomeCargo"
+                    placeholder="Ex: Desenvolvedor"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="categoriaCargo">Categoria</label>
+                <select id="categoriaCargo" required>
+                    <option value="">Selecione uma categoria</option>
+                    <option>Gestão</option>
+                    <option>Tecnologia</option>
+                    <option>Criação</option>
+                    <option>Análise</option>
+                    <option>Equipe</option>
+                    <option>Outros</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="descricaoCargo">Descrição das funções</label>
+                <textarea
+                    id="descricaoCargo"
+                    placeholder="Descreva as responsabilidades deste cargo..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="botoes-form">
+                <button type="submit" class="salvar">Salvar cargo</button>
+
+                <button
+                    type="button"
+                    class="cancelar"
+                    onclick="fecharFormulario()"
+                >
+                    Cancelar
+                </button>
+            </div>
+
+        </form>
+
+        <!-- LISTA DE CARGOS -->
+        <section class="lista-cargos" id="listaCargos"></section>
+
+    </main>
+
+    <script>
+        // CARREGAR CARGOS SALVOS
+        const cargosIniciais = [
+            {
+                id: 1,
+                nome: "Administrador",
+                categoria: "Gestão",
+                descricao: "Gerencia o sistema, os usuários, as permissões e as configurações da empresa."
+            },
+            {
+                id: 2,
+                nome: "Gerente de Projetos",
+                categoria: "Gestão",
+                descricao: "Organiza projetos, acompanha prazos e distribui tarefas entre os integrantes."
+            },
+            {
+                id: 3,
+                nome: "Desenvolvedor",
+                categoria: "Tecnologia",
+                descricao: "Responsável pelo desenvolvimento, programação e manutenção dos sistemas."
+            },
+            {
+                id: 4,
+                nome: "Designer",
+                categoria: "Criação",
+                descricao: "Cria interfaces, layouts e elementos visuais para os projetos."
+            },
+            {
+                id: 5,
+                nome: "Analista",
+                categoria: "Análise",
+                descricao: "Analisa requisitos, processos e resultados para melhorar os projetos."
+            },
+            {
+                id: 6,
+                nome: "Colaborador",
+                categoria: "Equipe",
+                descricao: "Executa tarefas e acompanha as demandas atribuídas pela equipe."
+            }
+        ];
+
+        let cargos = JSON.parse(localStorage.getItem("cargosWorkplace"));
+
+        if (!Array.isArray(cargos)) {
+            cargos = cargosIniciais;
+            salvarDados();
+        }
+
+        let indiceEdicao = null;
+
+        // SALVAR NO NAVEGADOR
+        function salvarDados() {
+            localStorage.setItem("cargosWorkplace", JSON.stringify(cargos));
+        }
+
+        // MOSTRAR CARGOS NA TELA
+        function mostrarCargos(filtro = "") {
+            const lista = document.getElementById("listaCargos");
+            lista.innerHTML = "";
+
+            const encontrados = cargos.filter(cargo =>
+                cargo.nome.toLowerCase().includes(filtro.toLowerCase())
+            );
+
+            if (encontrados.length === 0) {
+                lista.innerHTML = '<p class="vazio">Nenhum cargo encontrado.</p>';
+                return;
+            }
+
+            encontrados.forEach(cargo => {
+                const card = document.createElement("div");
+                card.className = "cargo";
+
+                const titulo = document.createElement("h3");
+                titulo.textContent = cargo.nome;
+
+                const descricao = document.createElement("p");
+                descricao.textContent = cargo.descricao;
+
+                const categoria = document.createElement("span");
+                categoria.className = "categoria";
+                categoria.textContent = cargo.categoria;
+
+                const acoes = document.createElement("div");
+                acoes.className = "acoes";
+
+                const editar = document.createElement("button");
+                editar.className = "editar";
+                editar.textContent = "Editar";
+                editar.addEventListener("click", () => editarCargo(cargo.id));
+
+                const excluir = document.createElement("button");
+                excluir.className = "excluir";
+                excluir.textContent = "Excluir";
+                excluir.addEventListener("click", () => excluirCargo(cargo.id));
+
+                acoes.append(editar, excluir);
+                card.append(titulo, descricao, categoria, acoes);
+
+                lista.appendChild(card);
+            });
+        }
+
+        // ABRIR FORMULÁRIO PARA NOVO CARGO
+        function novoCargo() {
+            indiceEdicao = null;
+
+            document.getElementById("formCargo").reset();
+            document.getElementById("tituloFormulario").textContent = "Novo cargo";
+            document.getElementById("formCargo").style.display = "block";
+
+            document.getElementById("nomeCargo").focus();
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // EDITAR CARGO
+        function editarCargo(id) {
+            const cargo = cargos.find(item => item.id === id);
+
+            if (!cargo) return;
+
+            indiceEdicao = id;
+
+            document.getElementById("nomeCargo").value = cargo.nome;
+            document.getElementById("categoriaCargo").value = cargo.categoria;
+            document.getElementById("descricaoCargo").value = cargo.descricao;
+
+            document.getElementById("tituloFormulario").textContent = "Editar cargo";
+            document.getElementById("formCargo").style.display = "block";
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // EXCLUIR CARGO
+        function excluirCargo(id) {
+            const cargo = cargos.find(item => item.id === id);
+
+            if (!cargo) return;
+
+            if (confirm("Deseja realmente excluir o cargo " + cargo.nome + "?")) {
+                cargos = cargos.filter(item => item.id !== id);
+
+                salvarDados();
+                mostrarCargos(document.getElementById("pesquisa").value);
+            }
+        }
+
+        // FECHAR FORMULÁRIO
+        function fecharFormulario() {
+            document.getElementById("formCargo").style.display = "none";
+            document.getElementById("formCargo").reset();
+
+            indiceEdicao = null;
+        }
+
+        // CADASTRAR OU ATUALIZAR CARGO
+        document.getElementById("formCargo").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const nome = document.getElementById("nomeCargo").value.trim();
+            const categoria = document.getElementById("categoriaCargo").value;
+            const descricao = document.getElementById("descricaoCargo").value.trim();
+
+            if (!nome || !categoria || !descricao) {
+                alert("Preencha todos os campos.");
+                return;
+            }
+
+            const nomeDuplicado = cargos.some(cargo =>
+                cargo.nome.toLowerCase() === nome.toLowerCase() &&
+                cargo.id !== indiceEdicao
+            );
+
+            if (nomeDuplicado) {
+                alert("Já existe um cargo com esse nome.");
+                return;
+            }
+
+            if (indiceEdicao === null) {
+                const novoId = cargos.length
+                    ? Math.max(...cargos.map(c => c.id)) + 1
+                    : 1;
+
+                cargos.push({
+                    id: novoId,
+                    nome,
+                    categoria,
+                    descricao
+                });
+
+                alert("Cargo cadastrado com sucesso!");
+
+            } else {
+                const cargo = cargos.find(item => item.id === indiceEdicao);
+
+                if (cargo) {
+                    cargo.nome = nome;
+                    cargo.categoria = categoria;
+                    cargo.descricao = descricao;
+                }
+
+                alert("Cargo atualizado com sucesso!");
+            }
+
+            salvarDados();
+            mostrarCargos(document.getElementById("pesquisa").value);
+            fecharFormulario();
+        });
+
+        // PESQUISAR CARGOS
+        document.getElementById("pesquisa").addEventListener("input", function() {
+            mostrarCargos(this.value);
+        });
+
+        // INICIAR TELA
+        mostrarCargos();
+    </script>
+
+</body>
+</html>
+```

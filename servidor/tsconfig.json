@@ -1,16 +1,19 @@
+// Autor: Alisson Gabriel Sanita
+
 {
+  // Herda um conjunto de opções recomendadas pelo pacote @tsconfig/recommended
   "extends": "@tsconfig/recommended/tsconfig.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "lib",
-    "sourceMap": true,
-    "noImplicitAny": true,
-    "noImplicitReturns": true,
-    "noEmitOnError": true,
-    "strictNullChecks": true,
-    "noUnusedLocals": true
+    "rootDir": "src", // Pasta onde ficam os arquivos .ts de origem
+    "outDir": "lib", // Pasta onde o TypeScript grava os .js compilados (o "start" executa lib/index.js)
+    "sourceMap": true, // Gera arquivos .map para depurar o .ts original mesmo rodando o .js
+    "noImplicitAny": true, // Proíbe variáveis/parâmetros com tipo "any" implícito
+    "noImplicitReturns": true, // Exige que todos os caminhos de uma função retornem valor (ou nenhum retorne)
+    "noEmitOnError": true, // Não gera o .js se houver qualquer erro de tipo
+    "strictNullChecks": true, // Trata null e undefined como tipos próprios, evitando erros de "valor nulo"
+    "noUnusedLocals": true // Gera erro se uma variável for declarada e nunca usada
   },
-  "compileOnSave": true,
-  "include": ["src/**/*"],
-  "exclude": ["**/*.spec.ts"]
+  "compileOnSave": true, // Faz o editor compilar ao salvar o arquivo
+  "include": ["src/**/*"], // Compila todos os arquivos dentro de src e suas subpastas
+  "exclude": ["**/*.spec.ts"] // Ignora arquivos de teste (*.spec.ts)
 }

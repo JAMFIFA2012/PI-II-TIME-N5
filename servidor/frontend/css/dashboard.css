@@ -1,0 +1,359 @@
+/* Autor: Bruno Fogaça dos Santos */
+/* =========================================================
+   1. CONFIGURAÇÕES GERAIS
+   ========================================================= */
+
+/* Padroniza o cálculo das dimensões dos elementos */
+* {
+    box-sizing: border-box;
+}
+
+/* Configurações principais da página */
+body {
+    margin: 0;
+    background: #f2f6fc;
+    color: #162747;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =========================================================
+   2. CABEÇALHO DO DASHBOARD
+   ========================================================= */
+
+/* Barra superior do sistema */
+.top {
+    height: 76px;
+    background: #fff;
+    border-bottom: 1px solid #e4eaf3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 max(5%, calc((100% - 1200px)/2));
+}
+
+/* Organização das informações da marca e do usuário */
+.brand,
+.user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Nome da aplicação e do usuário */
+.brand strong,
+.user strong {
+    display: block;
+}
+
+/* Informações secundárias do cabeçalho */
+.brand small,
+.user small {
+    display: block;
+    color: #71819b;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+
+/* =========================================================
+   3. IDENTIDADE VISUAL E PERFIL DO USUÁRIO
+   ========================================================= */
+
+/* Logo do Projeto Integrador */
+.logo {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #4d71a1;
+    color: white;
+    font-weight: bold;
+}
+
+/* Avatar do usuário */
+.avatar {
+    display: grid;
+    place-items: center;
+    background: #e2ecfb;
+    color: #4d71a1;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-weight: bold;
+}
+
+/* Botão de opções do perfil */
+.user button {
+    border: 0;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   4. CONTEÚDO PRINCIPAL
+   ========================================================= */
+
+/* Define a largura máxima e o posicionamento do conteúdo */
+main {
+    max-width: 1200px;
+    margin: 32px auto;
+    padding: 0 20px;
+}
+
+
+/* =========================================================
+   5. APRESENTAÇÃO E BOAS-VINDAS
+   ========================================================= */
+
+/* Organiza a apresentação e o perfil de acesso */
+.welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* Identificação da seção principal */
+.eyebrow {
+    font-size: 12px;
+    color: #6985aa;
+    letter-spacing: 1.5px;
+    font-weight: bold;
+}
+
+/* Título de boas-vindas */
+.welcome h1 {
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+/* Texto de apresentação */
+.welcome p {
+    color: #687894;
+}
+
+
+/* =========================================================
+   6. INDICADOR DE PERFIL DE ACESSO
+   ========================================================= */
+
+/* Caixa com as informações do perfil */
+.role-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    background: white;
+    border: 1px solid #e4eaf3;
+    border-radius: 16px;
+    min-width: 245px;
+}
+
+/* Ícone do perfil */
+.role-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #e9f1fc;
+    color: #4d71a1;
+    font-size: 23px;
+}
+
+/* Texto secundário do perfil */
+.role-box small {
+    color: #8492a9;
+}
+
+/* Nome do perfil */
+.role-box strong {
+    display: block;
+    margin: 4px 0;
+}
+
+/* Descrição do nível de acesso */
+.role-box p {
+    font-size: 13px;
+    margin: 0;
+}
+
+
+/* =========================================================
+   7. INDICADORES E ESTATÍSTICAS
+   ========================================================= */
+
+/* Organiza os três indicadores do dashboard */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin: 28px 0;
+}
+
+/* Aparência dos indicadores e dos painéis de conteúdo */
+.stats article,
+.content {
+    background: white;
+    border: 1px solid #e5ebf4;
+    border-radius: 16px;
+    padding: 22px;
+}
+
+/* Descrição dos indicadores */
+.stats span {
+    display: block;
+    color: #647590;
+    font-size: 14px;
+}
+
+/* Valores numéricos dos indicadores */
+.stats strong {
+    display: block;
+    font-size: 32px;
+    margin: 12px 0;
+    color: #24446f;
+}
+
+/* Texto complementar dos indicadores */
+.stats small {
+    color: #9aa7b9;
+}
+
+
+/* =========================================================
+   8. PAINÉIS DE CONTEÚDO
+   ========================================================= */
+
+/* Espaçamento entre os painéis */
+.content {
+    margin: 18px 0;
+}
+
+/* Cabeçalho das seções */
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Títulos das seções */
+.section-head h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+/* Descrições dos títulos */
+.section-head p {
+    margin: 6px 0 0;
+    color: #71819b;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   9. ACESSOS RÁPIDOS
+   ========================================================= */
+
+/* Organiza os links de acesso em duas colunas */
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 22px;
+}
+
+/* Estrutura dos cartões de acesso */
+.action {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid #e4eaf3;
+    padding: 18px;
+    border-radius: 14px;
+    transition: .15s;
+}
+
+/* Efeito visual ao passar o mouse */
+.action:hover {
+    border-color: #8ca9ce;
+    transform: translateY(-2px);
+}
+
+/* Ícones dos acessos rápidos */
+.action-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: #eaf2fc;
+    border-radius: 12px;
+    color: #4d71a1;
+    font-size: 24px;
+}
+
+/* Permite que a descrição ocupe o espaço disponível */
+.action div:nth-child(2) {
+    flex: 1;
+}
+
+/* Títulos dos cartões de acesso */
+.action strong {
+    font-size: 16px;
+}
+
+/* Descrições dos cartões */
+.action p {
+    margin: 6px 0 0;
+    color: #71819b;
+    font-size: 13px;
+}
+
+/* Seta indicativa de navegação */
+.action > span {
+    font-size: 22px;
+    color: #4d71a1;
+}
+
+
+/* =========================================================
+   10. BOTÃO DE ATUALIZAÇÃO
+   ========================================================= */
+
+/* Estilização do botão de atualizar informações */
+.secondary {
+    border: 1px solid #dce5f1;
+    background: #f6f9fd;
+    padding: 9px 14px;
+    border-radius: 9px;
+    color: #45678f;
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   11. RESUMO DAS DEMANDAS
+   ========================================================= */
+
+/* Espaçamento da lista de demandas */
+.summary-list {
+    margin-top: 18px;
+}
+
+/* Organização de cada item do resumo */
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf1f6;
+    gap: 12px;
+}
+
+/* Remove
